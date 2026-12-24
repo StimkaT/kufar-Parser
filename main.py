@@ -140,6 +140,7 @@ async def run(stop_event=None, status=None, profile=None, on_new_ads=None, on_ba
                 alerts = set()
                 incomplete = 0
                 stats = {"pages": 0, "rows": 0, "started": time.time()}
+                stats["interval"] = int(query.get("interval_seconds", config.get("interval_seconds", 180)))
                 session = None
                 if status is not None:
                     status["progress"] = stats
@@ -339,6 +340,8 @@ async def run(stop_event=None, status=None, profile=None, on_new_ads=None, on_ba
             if timeout <= 0:
                 continue
             if status is not None:
+                if status.get("progress"):
+                    status["progress"]["elapsed"] = max(0, time.time() - status["progress"]["started"])
                 status["next_check"] = time.time() + timeout
                 if on_schedule:
                     on_schedule()
@@ -352,6 +355,8 @@ async def run(stop_event=None, status=None, profile=None, on_new_ads=None, on_ba
         sweep_pages.unregister()
         traffic.filter_state.reset(token)
         if status is not None:
+            if status.get("progress") and "elapsed" not in status["progress"]:
+                status["progress"]["elapsed"] = max(0, time.time() - status["progress"]["started"])
             status.update(running=False, next_check=None)
         await kufar.close(); await db.close()
 

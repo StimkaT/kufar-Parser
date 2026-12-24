@@ -636,6 +636,8 @@ def status_page(profile, offset, limit, known, generation, speech_after, feed=No
             "counts": {} if summary_only else {key: visible_state(value,key)["found"] for key, value in states.items() if key != "test"},
             "active": [key for key, value in states.items() if value["running"]],
             "timers": filter_timers(),
+            "scan_stats": {key: {k: state["progress"].get(k) for k in ("pages", "rows", "elapsed", "interval")}
+                           for key, state in states.items() if state.get("progress")},
             "offset": offset, "generation": current}
 
 @app.post("/api/start")

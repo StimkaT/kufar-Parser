@@ -808,7 +808,7 @@ async function refresh(more = false, user = false){
     if(!job&&r.ok)window.kBusy?.stop(grid)
     if (!r.ok) throw Error('Ошибка получения статуса');
     updateCounts(s.counts ?? {[profile]:s.found});
-    sidebarUI.status(s.active || [], s.folder_counts, s.timers);
+    sidebarUI.status(s.active || [], s.folder_counts, s.timers, s.scan_stats);
     sidebarUI.paintBadges(s.unread);
     favorites.sync(s.favorite_versions || {}, s.negative_ids || []);
     if (s.favorite_rate && activeFolder === savedFeed) favoriteRate.sync(s.favorite_rate);

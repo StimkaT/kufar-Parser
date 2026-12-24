@@ -479,6 +479,21 @@ def _pricing(item, facts, record):
                          ensure_ascii=False,separators=(',',':'))
     return _price_inputs(item['title'],(item.get('text') or '')[:2400],item.get('productClass'),sources).copy()
 
+def filter_valuations(cards, memberships):
+    counts = {}
+    for uid, sources in memberships.items():
+        # plan() omits archived and withdrawn ads.
+        status = cards[uid].get('valuation')
+        if not status:
+            continue
+        for source in set(sources):
+            count = counts.setdefault(source, dict(done=0, total=0))
+            count['total'] += 1
+            if status in (autoquote.MARKET, autoquote.STORE):
+                count['done'] += 1
+    return counts
+
+
 def dashboard():
     now=time.time()
     with closing(database()) as db, db:
@@ -716,6 +731,8 @@ def dashboard():
             if key not in reset_profiles:
                 origins[uid].append(key)
         import buyout
+        # Preserve the full filter membership before narrowing to purchase candidates.
+        memberships = {uid: row.get('sources') or () for uid, row in cards.items()}
         for row in cards.values():
             row.pop('marketSources',None)
             if 'purchaseSources' in row:
@@ -734,9 +751,11 @@ def dashboard():
         active_liked={uid:r['checked'] for uid,r in cards.items()
                       if r.get('liked') and r.get('status')=='active' and r.get('checked')}
         progress=aq.plan(inputs,cards,records,publish=aq.running)
+        valuation_counts = filter_valuations(cards, memberships)
         cards={uid:r for uid,r in cards.items() if r.get('sources') or r.get('liked') or 'tradeKind' not in r}
         model_catalog.enrich_cards(db,cards)
-        return dict(valuationProgress=progress,ratingPolicy=rating.policy(db),cards=list(cards.values()),records=records,options=options,sellers=sellers,receipts=receipts,
+        return dict(filterValuations=valuation_counts,
+                    valuationProgress=progress,ratingPolicy=rating.policy(db),cards=list(cards.values()),records=records,options=options,sellers=sellers,receipts=receipts,
                     personal=personal,manualClasses=fixes,automaticClasses=auto,withdrawnAt=withdrawn_at,
                     activeLikedAt=active_liked,
                     classMap={k:v[0] for k,v in segments.items()},

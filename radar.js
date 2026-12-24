@@ -52,6 +52,7 @@ function ranked(items,key,ascending){
 let db,opts={},rows=[],records={},tab='Радар',group='Все',view=localStorage.radarView||'Карточки',q='',focusId='',limit=40,busy=false,selected=new Set(),seen=new Set(JSON.parse(localStorage.radarSeen||'[]')),alerts=JSON.parse(localStorage.radarAlerts||'[]'),names={},cursor=0
 let full, scopeIds=[], scopeTitle='', scopeKey='', allowed=new Set()
 function projectRadar(){
+ if(typeof sidebarUI!=='undefined')sidebarUI.setAiProgress?.(full.filterValuations)
  if(typeof lotAnalytics!=='undefined')lotAnalytics.sync(full)
  const matches=sources=>sources?.some(id=>id.startsWith('mkt_')&&(!scopeKey||scopeIds.includes(id)))
  const cards=full.cards.filter(c=>matches(c.sources))
@@ -2193,7 +2194,7 @@ const labels = {
 }
 const switchHelp='Показывать пояснения при наведении мыши или переходе клавишей Tab. Настройка сразу сохраняется на этом устройстве.'
 const metricSelector='.stats>div,.figures>span,.lot-stats>div,#market-metrics>div,.readings>div'
-const selector='[data-count-for],button,a,input,select,textarea,summary,th,label,[role="option"],[role="separator"],.score,.rating,.filter-clock,.lot-chart,.chart,.price2,.flags,.rate-box output,[id^="load-"].readings>div,'+metricSelector+','+Object.keys(ids).map(k=>'#'+k).join(',')
+const selector='[data-count-for],button,a,input,select,textarea,summary,th,label,[role="option"],[role="separator"],.score,.rating,.lot-chart,.chart,.price2,.flags,.rate-box output,[id^="load-"].readings>div,'+metricSelector+','+Object.keys(ids).map(k=>'#'+k).join(',')
 const clean=x=>(x||'').trim().replace(/\s+/g,' ')
 function message(el){
  if(el.matches('[data-count-for]'))return el.getAttribute('aria-label')
@@ -2202,8 +2203,7 @@ function message(el){
  const t=clean(el.textContent)
  if(el.matches('[data-help-switch]'))return switchHelp
  if(el.closest('#market-tabs'))return title
- if(el.matches('.filter-clock'))return 'До следующего поиска. Во время обхода показано число проверенных объявлений и страниц.'
- if(el.matches('.filter-link'))return title+' · Открыть результаты и условия поиска. Таймер показывает время до проверки.'
+ if(el.matches('.filter-link'))return el.querySelector('.ai-progress')?sidebarUI.filterHint(el):title
  if(el.closest('#tabs')&&a){
  const folder=!!el.closest('.folder-line')
  return ({feed:title+' · Открыть общую ленту папки без повторов и отметить новые лоты просмотренными.',
@@ -2290,7 +2290,9 @@ document.addEventListener('change',e=>{
  hide()
 })
 document.getElementById('filter-menu').addEventListener('beforetoggle',hide)
+let scanInterval
 function hide(){
+ clearInterval(scanInterval)
  clearTimeout(delay)
  if(visible){
   if(tip.hidePopover&&tip.matches(':popover-open'))tip.hidePopover()
@@ -2309,8 +2311,16 @@ function show(text){
  if(rect.bottom<0||rect.top>=innerHeight)return hide()
  const parent=anchor.closest('dialog[open],[popover]')||document.body
  parent.append(tip)
- tip.style.whiteSpace=anchor.matches('[data-count-for]')?'pre-line':''
- tip.textContent=anchor.matches('[data-count-for]')?message(anchor):text
+ const dynamic=anchor.matches('[data-count-for],.filter-link')
+ tip.style.whiteSpace=dynamic?'pre-line':''
+ tip.textContent=dynamic?message(anchor):text
+ if(anchor.matches('.filter-link')&&anchor.querySelector('.ai-progress')){
+  scanInterval=setInterval(()=>{
+   if(!anchor?.isConnected)return hide()
+   const next=message(anchor)
+   if(tip.textContent!==next)tip.textContent=next
+  },1000)
+ }
  tip.hidden=false
  if(tip.showPopover)tip.showPopover()
  oldDescription=anchor.getAttribute('aria-describedby')

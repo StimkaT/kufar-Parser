@@ -122,7 +122,7 @@ const sidebarUI = (() => {
     const active = profile === f.profile;
     const link = `<button class="filter-link ${active?'active':''}" data-id="${id}"
       draggable="${!test && !marketUI.isMarket(f.profile)}" title="${attrEsc(f.name)}" aria-current="${active}">
-      ${test?'◇':'<i class="light"></i>'}<span class="name"><span class="filter-title">${esc(f.name)}</span>${test?'':'<small class="filter-clock" role="timer"></small>'}</span>
+      ${test?'◇':'<i class="light"></i>'}<span class="name"><span class="filter-title">${esc(f.name)}</span>${test?'':'<small class="ai-progress"><span>ИИ — / —</span><i aria-hidden="true"></i></small>'}</span>
       ${test?'':`<span data-count-for="${id}" aria-label="${attrEsc(window.sidebarHint?.(f.profile)??'')}">${window.sidebarCount?.(f.profile)??'0/0'}</span>`}</button>`;
     if (test) return link;
     const label = attrEsc(f.name);
@@ -212,40 +212,62 @@ const sidebarUI = (() => {
     finally { posting=false; }
   }
 
-  let clocks = {}, syncedAt = 0;
-  function tick() {
-    const elapsed = (performance.now() - syncedAt) / 1000;
-    for (const clock of nav.querySelectorAll('.filter-clock')) {
-      const id = clock.closest('.filter-link').dataset.id;
-      const timer = clocks[id];
-      let label = '—', urgent = false;
-      if (statusKnown && !live.has(id)) label = 'Остановлен';
-      else if (timer) {
-        const left = Math.max(0, Math.ceil(timer.seconds - elapsed));
-        if (timer.phase === 'checking' && Number.isFinite(timer.elapsed)) {
-          const t = Math.floor(timer.elapsed + elapsed);
-          const duration = [Math.floor(t/3600), Math.floor(t/60)%60, t%60]
-            .map(n => String(n).padStart(2,'0')).join(':');
-          label = 'Проверено ' + timer.rows.toLocaleString('ru-RU') + ' объявл.\nСтр. ' + timer.pages + ' · ' + duration;
-        } else if (left === 0) label = 'Обновление…';
-        else {
-          const digits = [Math.floor(left/3600), Math.floor(left/60)%60, left%60]
-            .map(n => String(n).padStart(2,'0')).join(':');
-          label = (timer.phase === 'limited' ? 'Пауза ' : '⏱ ') + digits;
-          urgent = left <= 10;
-        }
-      }
-      if (clock.textContent !== label) clock.textContent = label;
-      clock.classList.toggle('urgent', urgent);
-      clock.title = timer?.phase === 'limited' && label.startsWith('Пауза')
-        ? 'Ограничение Kufar до повторного запроса' : label;
+  let clocks = {}, scans = {}, syncedAt = 0, valuations;
+  function setAiProgress(data) {
+    if (data === valuations) return;
+    valuations = data;
+    paintProgress();
+  }
+
+  function paintProgress() {
+    for (const bar of nav.querySelectorAll('.ai-progress')) {
+      const id = bar.closest('.filter-link').dataset.id;
+      const {done, total} = valuations?.[id] || {done:0, total:0};
+      const ratio = total ? Math.min(1, done / total) : 0;
+      const percent = ratio === 1 ? 100 : Math.floor(ratio * 100);
+      const label = valuations ? `ИИ ${done} / ${total} · ${percent}%` : 'ИИ — / —';
+      if (bar.firstElementChild.textContent !== label) bar.firstElementChild.textContent = label;
+      bar.style.setProperty('--evaluated', (ratio * 100) + '%');
     }
   }
-  setInterval(tick, 1000);
 
-  function status(ids, counts, timers) {
+  function duration(seconds) {
+    const t = Math.max(0, Math.floor(seconds));
+    return [Math.floor(t/3600), Math.floor(t/60)%60, t%60]
+      .map(n => String(n).padStart(2,'0')).join(':');
+  }
+
+  function filterHint(link) {
+    const id = link.dataset.id;
+    const timer = clocks[id];
+    const elapsed = (performance.now() - syncedAt) / 1000;
+    const checking = timer?.phase === 'checking';
+    const stats = checking && Number.isFinite(timer.elapsed) ? timer : scans[id];
+    const lines = [link.querySelector('.filter-title').textContent];
+    if (stats) {
+      lines.push(checking ? 'Идёт проверка' : 'Последняя проверка',
+        'Страниц — ' + stats.pages, 'Проверено объявлений — ' + stats.rows.toLocaleString('ru-RU'));
+      if (Number.isFinite(stats.elapsed))
+        lines.push('Длительность — ' + duration(stats.elapsed + (stats === timer ? elapsed : 0)));
+    } else lines.push(checking ? 'Начинается проверка' : 'Данных о проверке пока нет');
+    if (statusKnown && !live.has(id)) lines.push('Поиск остановлен');
+    else if (checking) {
+      const remaining = scans[id]?.interval - timer.elapsed - elapsed;
+      lines.push(remaining > 0 ? 'До обновления ≈ ' + duration(Math.ceil(remaining))
+        : 'Следующий запуск — после завершения проверки');
+    }
+    else if (timer) {
+      const left = Math.ceil(timer.seconds - elapsed);
+      lines.push(left <= 0 ? 'Обновление…' :
+        (timer.phase === 'limited' ? 'Пауза Kufar, повтор через ' : 'До обновления — ') + duration(left));
+    }
+    return lines.join('\n');
+  }
+
+  function status(ids, counts, timers, stats) {
     if (ids !== live) {
       clocks = timers || {};
+      scans = stats || {};
       syncedAt = performance.now();
     }
     if (counts) nav.querySelectorAll('.folder-count').forEach((el,i) => {
@@ -255,7 +277,7 @@ const sidebarUI = (() => {
     if (ids !== live) statusKnown = true;
     live = new Set(ids);
     syncActions();
-    tick();
+
     for (const light of nav.querySelectorAll('.light')) {
       const on = live.has(light.parentNode.dataset.id);
       light.classList.toggle('live', on);
@@ -302,6 +324,7 @@ const sidebarUI = (() => {
     tools.hidden=folded;
     window.syncMarketScope?.(profile,byId(profile)?.name);
     status(live);
+    paintProgress();
     paintBadges(lastBadges,false);
     markReset(resetId);
     // Restore after timers and badges give the rows their full height.
@@ -608,5 +631,5 @@ const sidebarUI = (() => {
     if(marketUI.isMarket(id))return 'Аналитика';
     return groups().find(g=>g.ids.includes(id))?.name || 'Без папки';
   }
-  return {paintBadges, viewed, render, syncActions, status, load, feedOptions, parent, clone, markReset};
+  return {filterHint, setAiProgress, paintBadges, viewed, render, syncActions, status, load, feedOptions, parent, clone, markReset};
 })();

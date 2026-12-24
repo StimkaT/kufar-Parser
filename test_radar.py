@@ -12,6 +12,15 @@ import radar
 
 
 class Pricing(unittest.TestCase):
+    def test_filter_valuations(self):
+        cards = {i: {'valuation': status} for i, status in enumerate((
+            radar.autoquote.MARKET, radar.autoquote.STORE, 'Ручная оценка',
+            radar.autoquote.WAIT, radar.autoquote.ERROR, radar.autoquote.NONE, None))}
+        sources = {i: ['a'] for i in cards}
+        sources[0] = ['a', 'a', 'b']
+        self.assertEqual(radar.filter_valuations(cards, sources),
+                         {'a': {'done': 2, 'total': 6}, 'b': {'done': 1, 'total': 1}})
+
     def test_comparables(self):
         sig=radar.signature
         self.assertTrue(radar.match(sig('Дрель Bosch GSR 18'),sig('BOSCH GSR 18 дрель')))

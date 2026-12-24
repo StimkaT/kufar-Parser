@@ -142,15 +142,16 @@ const assert=require('node:assert')
  await w.sidebarUI.load()
  w.renderTabs=w.sidebarUI.render
  w.renderTabs()
- // Simulate the reduced scroll range of rows with empty timers in jsdom.
+ // Progress must be painted before restoring scroll.
  {
   const proto=w.HTMLElement.prototype, offsets=new WeakMap(), original=w.profile
   const timers={mkt_personal_a:{phase:'checking',elapsed:2,rows:100,pages:1}}
   w.sidebarUI.status(Object.keys(timers),null,timers)
+  w.sidebarUI.setAiProgress({mkt_personal_a:{done:75,total:100}})
   Object.defineProperty(proto,'scrollTop',{configurable:true,
    get(){return offsets.get(this)??0},
    set(value){
-    const empty=this.id==='market-list'&&!this.querySelector('.filter-clock')?.textContent
+    const empty=this.id==='market-list'&&!this.querySelector('.ai-progress')?.textContent
     offsets.set(this,empty?0:value)
    }})
   try {
@@ -162,6 +163,9 @@ const assert=require('node:assert')
     assert.equal($('#catalog').scrollTop,90)
     w.sidebarUI.status(Object.keys(timers),null,timers)
     assert.equal($('#market-list').scrollTop,320)
+    const bar=$('#market-list .filter-link[data-id="'+id+'"] .ai-progress')
+    assert.equal(bar.textContent,id.endsWith('_a')?'ИИ 75 / 100 · 75%':'ИИ 0 / 0 · 0%')
+    assert.equal(bar.style.getPropertyValue('--evaluated'),id.endsWith('_a')?'75%':'0%')
    }
   } finally {
    delete proto.scrollTop
@@ -398,6 +402,21 @@ const assert=require('node:assert')
  assert.equal(countFor('a').textContent,'5/20')
  assert.equal(countFor('a').getAttribute('aria-label'),'Выгодных — 5\nДля покупки — 20')
  const counter=countFor('a')
+ const filterLink=counter.closest('.filter-link')
+ filterLink.getClientRects=()=>[filterLink.getBoundingClientRect()]
+ const testId=filterLink.dataset.id
+ w.sidebarUI.status([testId],null,{[testId]:{phase:'checking',elapsed:2,rows:100,pages:1}})
+ filterLink.querySelector('.ai-progress').dispatchEvent(new w.MouseEvent('pointerover',{bubbles:true}))
+ await new Promise(resolve=>setTimeout(resolve,450))
+ assert.match($('#kufar-help').textContent,/Страниц — 1\nПроверено объявлений — 100/)
+ w.sidebarUI.status([testId],null,{[testId]:{phase:'waiting',seconds:120}},{[testId]:{pages:2,rows:200,elapsed:12}})
+ clock+=1000
+ await new Promise(resolve=>setTimeout(resolve,1100))
+ assert.match($('#kufar-help').textContent,/Длительность — 00:00:12\nДо обновления — 00:01:59/)
+ clock-=1000
+ w.sidebarUI.status([])
+ assert.match(w.sidebarUI.filterHint(filterLink),/Поиск остановлен/)
+ filterLink.dispatchEvent(new w.MouseEvent('pointerout',{bubbles:true}))
  counter.getClientRects=()=>[counter.getBoundingClientRect()]
  counter.dispatchEvent(new w.MouseEvent('pointerover',{bubbles:true}))
  await new Promise(resolve=>setTimeout(resolve,450))

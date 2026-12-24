@@ -160,10 +160,10 @@ body.rail-off{padding-left:24px;max-width:1800px}
 #tabs .filter-link.active{background:#21453f;color:#89f4c8;box-shadow:inset 3px 0 #6ee7b7}
 #tabs .name{flex:1;overflow:hidden;text-overflow:ellipsis}
 #tabs .filter-title{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#tabs .filter-clock{display:block;font-size:12px;line-height:16px;margin-top:3px;color:#b1c1d9;font-variant-numeric:tabular-nums;white-space:nowrap}
-#tabs .filter-link .filter-clock{white-space:pre-line;overflow-wrap:anywhere}
-#tabs .live + .name .filter-clock{color:#86e5cd}
-#tabs .name .filter-clock.urgent{color:#ffad59;font-weight:600}
+#tabs .ai-progress{display:block;font:600 11px/16px system-ui;font-variant-numeric:tabular-nums;margin-top:3px;color:#c1d0e7;white-space:normal;overflow-wrap:anywhere}
+#tabs .ai-progress i{display:block;margin-top:3px;height:4px;background:#ffffff24;border-radius:4px;overflow:hidden}
+#tabs .ai-progress i::before{content:"";display:block;width:var(--evaluated,0%);height:100%;background:#58dfbd;border-radius:inherit;transition:width .3s ease}
+@media(prefers-reduced-motion:reduce){#tabs .ai-progress i::before{transition:none}}
 #tabs .unread{display:inline-flex;flex:none;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:20px;background:#d92d49;color:#fff;font:bold 11px/1 system-ui;font-variant-numeric:tabular-nums;box-shadow:0 1px 4px #090e1980;position:relative;top:-5px}
 #tabs .folder-title:has(.unread),#tabs .filter-link:has(.unread){gap:4px}
 #tabs .name{min-width:0}
@@ -1126,7 +1126,7 @@ body.market-mode #grid,body.market-mode #radar{box-sizing:border-box;padding-rig
 </dialog>
 <script src="/traffic.js?v=sweep3"></script>
 <script src="/analytics.js?v=perf6"></script>
-<script src="/sidebar.js?v=perf6"></script><script>try{window.KUFAR_FIELDS=__KUFAR_FIELDS__;window.KUFAR_CODES=__KUFAR_CODES__}catch{window.KUFAR_FIELDS={};window.KUFAR_CODES={}}const CATEGORY_TREE=__CATEGORY_TREE__;const REGION_DATA=__REGION_DATA__;</script><script src="/app.js?v=perf6"></script>
+<script src="/sidebar.js?v=ai7"></script><script>try{window.KUFAR_FIELDS=__KUFAR_FIELDS__;window.KUFAR_CODES=__KUFAR_CODES__}catch{window.KUFAR_FIELDS={};window.KUFAR_CODES={}}const CATEGORY_TREE=__CATEGORY_TREE__;const REGION_DATA=__REGION_DATA__;</script><script src="/app.js?v=ai7"></script>
 <div id="radar" hidden></div>
 <dialog id="filter-options" aria-labelledby="filter-options-title">
  <div class="bar"><h2 id="filter-options-title">Параметры фильтра</h2><button type="button" aria-label="Закрыть" autofocus>✕</button></div>
@@ -1184,7 +1184,7 @@ body.market-mode #grid,body.market-mode #radar{box-sizing:border-box;padding-rig
 <div class="factory-row"><button type="submit">Сохранить</button><button type="button" id="factory-back">Назад</button></div>
 </form>
 </dialog>
-<script src="/radar.js?v=perf6"></script>
+<script src="/radar.js?v=ai7"></script>
 <link rel="stylesheet" href="/training.css?v=offers2">
 <dialog id="ai-hub" aria-labelledby="ai-title"></dialog>
 <script src="/training.js?v=photos4"></script>
