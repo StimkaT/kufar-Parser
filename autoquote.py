@@ -26,7 +26,7 @@ def revision(row):
     return hashlib.sha256(json.dumps(fields,ensure_ascii=False).encode()).hexdigest()
 
 def key(query):
-    return ' '.join((query.split(' ',1)[0].lower(),query.split(' ',1)[1].lower().replace(' ','')))
+    return retail.normalize_query(query).lower()
 
 async def recognize(row,cpu,policy=None,mark=None):
     model=policy['vision'] if policy else local_report.VISION_MODEL
@@ -112,7 +112,7 @@ class Queue:
             photo=row.get('vision') or {}
             if photo.get('model'):
                 profile['query']=retail.identify(dict(row,photoModel=photo),{})
-        if profile['query'] and row['identity']=='unknown' and re.fullmatch(retail.BRAND+' '+retail.MODEL,profile['query']):
+        if profile['query'] and row['identity']=='unknown' and retail.valid_query(profile['query'], manual=bool(manual)):
             row['identity']='full'
 
     def plan(self,inputs,cards,records,publish=True):
@@ -137,7 +137,7 @@ class Queue:
                 status=MARKET
             elif row.get('pricing',{}).get('kind')=='part' or row.get('productClass')=='replica':
                 status=NONE
-            elif query and re.fullmatch(retail.BRAND+' '+retail.MODEL,query):
+            elif query and retail.valid_query(query, manual=query == d.get('retailModel')):
                 k='q:'+key(query)
                 quote=quotes.get(k)
                 if quote and now-quote['at']<(43200 if quote.get('price') else 86400):

@@ -301,9 +301,10 @@ function retailEdit(r){
  const dialog=document.createElement('dialog')
  dialog.id='offer-review'
  dialog.innerHTML=`<form><h2>Оценка от цены нового</h2>
- <label>Бренд и модель<input name="model" placeholder="Makita HP1630" maxlength="72"></label>
+ <label>Бренд и модель<input name="model" placeholder="Lasertank 4-360 Green" maxlength="72"></label>
  <label>Состояние<select name="grade"><option value="">Автоматически</option>${retailLabels.map((s,i)=>`<option value="${i}">${s}</option>`).join('')}</select></label>
- <p>Если состояние не описано, используем удовлетворительное. Для поиска отправляем только бренд и модель.</p>
+ <p>Можно указать цвет и модификацию. В магазины отправляется весь текст поля. Для оценки используем только совпадающие предложения.</p>
+ <p>Если состояние не описано, используем удовлетворительное.</p>
  <button type="submit">Применить</button><button type="button">Отмена</button></form>`
  document.body.append(dialog)
  const f=dialog.querySelector('form')

@@ -138,15 +138,49 @@ def parse(host, response):
             if price and name:
                 yield name[1],path,price[1]
 
+_DASH = str.maketrans('‐‑‒–—−', '------')
+_EXTRA = re.compile(r'(?i)\b(?:case|cover|for|compatible|replacement|battery|charger|used|refurbished|штатив|кронштейн|держатель|сумка|ремонт|б/у|уценк\w*|восстановлен\w*|витринн\w*)\b')
+_VARIANT = r'(?![\w/+–-]|\.\d|\s+(?:[a-z]{1,3}|plus|max|ultra|lite|mini|pro|premium|комплект|green|blue|black|white|yellow|orange|silver|gold|зел[её]н\w*|красн\w*|син\w*|ч[её]рн\w*|бел\w*)\b)'
+
+
+def normalize_query(query):
+    if not isinstance(query, str) or len(query) > 72:
+        return ''
+    query = ' '.join(query.translate(_DASH).split())
+    if not re.fullmatch(r"[^\W_][\w .,+/()&'’#-]*", query) or ' ' not in query:
+        return ''
+    brand, model = query.split(' ', 1)
+    if not any(c.isalpha() for c in brand) or not any(c.isalnum() for c in model):
+        return ''
+    if '://' in query or 'www.' in query.lower() or re.search(r'\d{9,}', query):
+        return ''
+    if re.fullmatch(BRAND+' '+MODEL, query):
+        return brand+' '+model.replace(' ', '')
+    return query
+
+
+def valid_query(query, manual=False):
+    return bool(normalize_query(query)) if manual else bool(
+        isinstance(query, str) and re.fullmatch(BRAND+' '+MODEL, query))
+
+
 def matches(query,name):
+    query = normalize_query(query)
+    name = ' '.join(name.translate(_DASH).split())
+    if not query or ACCESSORY.search(name) or _EXTRA.search(name):
+        return False
+    if not re.fullmatch(BRAND+' '+MODEL, query):
+        # Keep the entire designation, including colour and version, in order.
+        pattern = re.escape(re.sub(r' *- *', '-', query))
+        name = re.sub(r' *- *', '-', name)
+        return bool(re.search(r'(?<![\w/-])'+pattern+_VARIANT, name, re.I))
     brand,model=query.split(' ',1)
     model=model.replace(' ','')
     pattern=r'[\s-]*'.join(map(re.escape,re.findall('[a-z]+|[0-9]+|[^a-z0-9]', model.lower())))
     if model.isdigit() and re.search(r'\b'+model+r'\b(?:'+NUMERIC_UNIT[1:]+')',name,re.I):
         return False
-    return (not ACCESSORY.search(name) and not re.search(r'(?i)б/у|уценк|восстановлен|витринн',name)
-            and re.search(r'(?i)\b'+re.escape(brand)+r'\b',name)
-            and re.search(r'(?i)(?<!\w)'+pattern+r'(?![\w/-]|\.\d|\s+[a-z]{1,3}\b)',name))
+    return (re.search(r'(?i)\b'+re.escape(brand)+r'\b',name)
+            and re.search(r'(?i)(?<!\w)'+pattern+_VARIANT,name))
 
 async def source(client,host,query):
     path,key=SITES[host]
@@ -177,10 +211,9 @@ async def source(client,host,query):
 _locks=[asyncio.Lock() for _ in range(16)]
 _cache={}
 async def lookup(query, *, refresh=False):
-    if not re.fullmatch(BRAND+' '+MODEL,query):
+    query = normalize_query(query)
+    if not query:
         raise ValueError('model')
-    brand,model=query.split(' ',1)
-    query=brand+' '+model.replace(' ','')
     key=query.lower()
     async with _locks[hash(key)%len(_locks)]:
         cached=_cache.get(key)

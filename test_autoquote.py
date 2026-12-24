@@ -37,6 +37,16 @@ class Valuation(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.rows['1']['valuation'],a.STORE)
         self.assertFalse(self.q.jobs)
 
+    async def test_free_manual_model(self):
+        query = 'Lasertank 4-360 green'
+        self.rec = {'1': dict(retailModel=query)}
+        self.prepare()
+        self.assertEqual(next(iter(self.q.jobs.values()))[3], query)
+        self.q.remember(self.path, query, dict(offers=[], price=250, at=time.time()))
+        self.prepare()
+        self.assertEqual(self.rows['1']['valuation'], a.STORE)
+        self.assertNotEqual(a.key(query), a.key('Lasertank 4-360green'))
+
     async def test_manual_retry(self):
         self.rec={'1':dict(retailModel='TOPMIG 226')}
         self.prepare()

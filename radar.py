@@ -792,7 +792,7 @@ async def new_price(body:dict,request:Request):
         await asyncio.to_thread(autoquote.queue.remember,DB.with_name(DB.stem+'-valuation.sqlite3'),query,result)
         return result
     except ValueError:
-        raise HTTPException(400,'Укажите бренд и индекс модели, например Makita HP1630')
+        raise HTTPException(400,'Введите бренд и модель через пробел, например Lasertank 4-360 Green. Не указывайте ссылки и контакты.')
 
 
 def review_ids():

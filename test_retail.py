@@ -11,6 +11,36 @@ import retail
 
 
 class RetailTests(unittest.TestCase):
+    def test_free_model(self):
+        query = 'lasertank 4-360 green'
+        self.assertEqual(retail.normalize_query('  lasertank  4‑360 green '), query)
+        self.assertTrue(retail.matches(query, 'Нивелир LaserTank 4–360 Green'))
+        self.assertTrue(retail.matches('Лазер Линия Плюс', 'Уровень ЛАЗЕР Линия Плюс'))
+        self.assertTrue(retail.matches('Apple iPhone 15 Pro Max', 'Apple iPhone 15 Pro Max'))
+        for title in ('Lasertank 4-360', 'Lasertank 4-360 Red', 'Lasertank 14-360 Green',
+                      'Lasertank 4-360 Green Pro', 'Lasertank 4-360 Green2',
+                      'Other 4-360 Green', 'Кейс для '+query, 'Штатив '+query,
+                      'Б/у '+query, query+' (уценка)', 'Case for '+query):
+            self.assertFalse(retail.matches(query, title), title)
+        for invalid in ('', ' ', 'Lasertank', 'Lasertank ---', 'Test https://site', 'a b@c.ru', 'A '*40):
+            self.assertFalse(retail.normalize_query(invalid))
+
+    def test_free_store_price(self):
+        from unittest.mock import patch
+        import httpx
+        query = 'Lasertank 4-360 green'
+        offers = [('Lasertank 4-360 red','/red','15'), ('Чехол для '+query,'/case','3'),
+                  ('Нивелир '+query,'/green','250')]
+        async def fetch(client, url, **kwargs):
+            self.assertIn(query, kwargs['params'].values())
+            return httpx.Response(200, text='ok', request=httpx.Request('GET',url))
+        with patch.object(httpx.AsyncClient, 'get', fetch), patch.object(retail,'parse',return_value=offers), patch.object(retail,'_cache',{}):
+            result = asyncio.run(retail.lookup(query))
+            self.assertEqual(result['price'], 250)
+            self.assertTrue(all(o['url'].endswith('/green') for o in result['offers']))
+            query = 'Lasertank 4-360 blue'
+            self.assertNotIn('price', asyncio.run(retail.lookup(query)))
+
     def test_tool_models(self):
         import pricing
         def profile(title):
