@@ -111,8 +111,8 @@ window.syncMarketScope=(id,title,force=false)=>{
  displayFeed(!!key&&(mode===8||tab!=='Радар'))
  if(full){
   projectRadar()
-  if(root.hidden)recalc()
-  else{refreshView();$('#contents').scrollTop=0}
+  if(root.hidden)recalc(true)
+  else{refreshView(true);$('#contents').scrollTop=0}
  }else if(!root.hidden)root.textContent='Загружаем объявления…'
 }
 function returnToFeed(){
@@ -331,7 +331,7 @@ document.getElementById('grid')?.addEventListener('click',e=>{
 function assess(r){
  return calculateAssessment(r,records,opts)
 }
-function calculateAssessment(r,sourceRecords,opts,cards=db.cards){
+function calculateAssessment(r,sourceRecords,opts,cards=db.cards,hotOnly=false){
  const d=sourceRecords[r.id]||{},text=(r.title+' '+(r.text||'')).toLowerCase()
  const risk=[...new Set(text.match(/не включается|под ремонт|не работает|нет зарядки|разбит\w*|трещин[аы]|без аккумулятора|без гарантии|на запчасти|задир|не заводится|нет компрессии|не проверял|предоплат[ау]|нет комплекта/gu)||[])]
  if(r.ai?.facts?.Дефекты)risk.push(r.ai.facts.Дефекты)
@@ -393,6 +393,7 @@ function calculateAssessment(r,sourceRecords,opts,cards=db.cards){
  if(num(opts.maxBuy)&&price>num(opts.maxBuy))limits.push('Цена '+money(price)+' выше лимита '+money(opts.maxBuy))
  const eligible=!limits.length&&gain!=null&&roi!=null
  const hot=eligible&&!checks.length
+ if(hotOnly)return hot
  const potential=eligible&&!hot&&!part&&gain>0
  const dealReason=[...checks,...limits].join(' · ')
  const target=price&&num(d.target)>=price
@@ -482,7 +483,33 @@ function syncDeals(){
 function excluded(r,settings){
  return (r.seller&&settings.blocked.includes(r.seller))||settings.terms.some(w=>r.title.toLowerCase().includes(w))
 }
-function recalc(){
+function sidebarDealsForCards(assessed){
+ const groups=new Map(), result=new Map()
+ for(const card of full.cards){
+  for(const id of new Set(card.sources||[])){
+   if(!groups.has(id))groups.set(id,[])
+   groups.get(id).push(card)
+  }
+ }
+ for(const [id,cards] of groups){
+  const settings={...defaults,...full.options,...full.options.byFilter?.[id]}
+  const pair={hot:0,total:0}
+  for(const card of cards){
+   const d=full.records[card.id]||{}
+   const r={...card,d,seller:d.seller||card.seller}
+   if(!visible(r))continue
+   pair.total++
+   if(excluded(r,settings))continue
+   const cached=assessed.get(card.id)
+   const reuse=cached&&(scopeKey===id||(!scopeKey&&!full.options.byFilter?.[id]&&!d.analogs?.length))
+   if(reuse?cached.hot:calculateAssessment(r,full.records,settings,cards,true))pair.hot++
+  }
+  result.set(id,pair)
+ }
+ return result
+}
+let countedSnapshot
+function recalc(reuseCounts=false){
  frequent=frequencies(db.cards.filter(r=>r.liked).map(r=>r.title))
  likes=db.cards.filter(r=>r.liked).map(r=>words(r.title))
  dislikes=Object.values(db.blocked).map(words)
@@ -497,6 +524,10 @@ function recalc(){
  suppressed=list.filter(r=>excluded(r,opts))
  rows=list.filter(r=>!suppressed.includes(r)||r.d.stage).map(r=>suppressed.includes(r)?{...r,archived:true}:r)
  for(const [id,d] of Object.entries(records))if(d?.title&&!list.some(r=>r.id===id))rows.push(assess({id,title:d.title,price:d.ask,photos:[],sources:[],estimate:{},peers:[],archived:true}))
+ if(window.showSidebarDeals&&(!reuseCounts||countedSnapshot!==full)){
+  window.showSidebarDeals(sidebarDealsForCards(new Map(list.map(r=>[r.id,r]))))
+  countedSnapshot=full
+ }
  syncDeals()
  if(root.hidden)refreshClassicMetrics()
 }
@@ -1469,30 +1500,47 @@ document.addEventListener('change',async e=>{
  }catch(err){select.value=full.manualClasses?.[uid]||'';toast(err.message,false)}
  finally{select.disabled=false}
 })
-function refreshView(){
+function refreshView(reuseCounts=false){
  const top=$('#contents')?.scrollTop||0
- recalc();notify();draw()
+ recalc(reuseCounts);notify();draw()
  $('#contents').scrollTop=top
 }
 let radarWait
 let lastRadarFinish=0
+let radarTag='', reloadQueued=false
+async function pullRadar(force){
+ const headers={}
+ if(force)headers['X-Radar-Fresh']='1'
+ else if(full&&radarTag)headers['If-None-Match']=radarTag
+ const response=await fetch('/api/radar',{headers,cache:'no-store'})
+ if(response.status===304)return null
+ if(!response.ok)throw Error('Не удалось получить данные Радара')
+ return {data:await response.json(),tag:response.headers?.get?.('etag')||''}
+}
 async function load(force=false){
  if(pendingErase&&!force)return
- if(busy||panel.open||optionsDialog.open)return
- if(force&&!root.hidden&&!panel.open&&!radarWait)radarWait=window.kBusy?.start(root,'Загружаем Радар',{cards:tab==='Радар'})
+ if(busy){if(force)reloadQueued=true;return}
+ if(panel.open||optionsDialog.open)return
+ if(!full&&!root.hidden&&!radarWait)radarWait=window.kBusy?.start(root,'Загружаем Радар',{cards:tab==='Радар'})
  busy=true
  const currentGeneration=resetVersion
  try{
  await saving
- const [data,filters2]=await Promise.all([api('/api/radar'),api('/api/filters')])
+ const [snapshot,filters2]=await Promise.all([pullRadar(force),api('/api/filters')])
  names=Object.fromEntries(filters2.map(x=>[x.profile,x.name.replace(/^Аналитика\s*·\s*/i,'')]))
  if($('.class-picker[open]')&&!force||panel.open||optionsDialog.open||resetVersion!==currentGeneration)return
+ if(!snapshot)return
+ const {data,tag}=snapshot
+ radarTag=tag
  window.speechAlerts?.inheritRadar?.(data.options?.voice)
  full=data;projectRadar();gear.disabled=false
  if(root.hidden||!force&&tab!=='Радар'||root.contains(document.activeElement)&&document.activeElement.matches('select,input')){recalc();notify()}
  else refreshView()
  }catch(e){radarWait?.fail('Не удалось загрузить Радар',()=>load(true));if(!db)root.innerHTML=empty(e.message)+btn('reload','Повторить')+btn('classic','Открыть фильтры');else toast(e.message,false)}
- finally{lastRadarFinish=Date.now();busy=false;radarWait?.finish();radarWait=null}
+ finally{
+  lastRadarFinish=Date.now();busy=false;radarWait?.finish();radarWait=null
+  if(reloadQueued){reloadQueued=false;void load(true)}
+ }
 }
 async function update(id,patch){
  const r=rows.find(x=>x.id===id)
@@ -1884,7 +1932,8 @@ confirmErase.onclick=async()=>{
    classicRows.clear()
    if(!target||target===scopeKey)selected.clear()
    if(target){
-    foundByProfile.set(target,0)
+    if(typeof updateCounts==='function')updateCounts({[target]:0},true)
+    else foundByProfile.set(target,0)
     if(profile===target){
      renderedKey=''
      document.getElementById('grid').replaceChildren()
@@ -2144,9 +2193,10 @@ const labels = {
 }
 const switchHelp='Показывать пояснения при наведении мыши или переходе клавишей Tab. Настройка сразу сохраняется на этом устройстве.'
 const metricSelector='.stats>div,.figures>span,.lot-stats>div,#market-metrics>div,.readings>div'
-const selector='button,a,input,select,textarea,summary,th,label,[role="option"],[role="separator"],.score,.rating,.filter-clock,.lot-chart,.chart,.price2,.flags,.rate-box output,[id^="load-"].readings>div,'+metricSelector+','+Object.keys(ids).map(k=>'#'+k).join(',')
+const selector='[data-count-for],button,a,input,select,textarea,summary,th,label,[role="option"],[role="separator"],.score,.rating,.filter-clock,.lot-chart,.chart,.price2,.flags,.rate-box output,[id^="load-"].readings>div,'+metricSelector+','+Object.keys(ids).map(k=>'#'+k).join(',')
 const clean=x=>(x||'').trim().replace(/\s+/g,' ')
 function message(el){
+ if(el.matches('[data-count-for]'))return el.getAttribute('aria-label')
  const {action:a,id:key,period}=el.dataset
  const title=clean(el.getAttribute('title'))||clean(el.getAttribute('aria-label'))
  const t=clean(el.textContent)
@@ -2259,7 +2309,8 @@ function show(text){
  if(rect.bottom<0||rect.top>=innerHeight)return hide()
  const parent=anchor.closest('dialog[open],[popover]')||document.body
  parent.append(tip)
- tip.textContent=text
+ tip.style.whiteSpace=anchor.matches('[data-count-for]')?'pre-line':''
+ tip.textContent=anchor.matches('[data-count-for]')?message(anchor):text
  tip.hidden=false
  if(tip.showPopover)tip.showPopover()
  oldDescription=anchor.getAttribute('aria-describedby')

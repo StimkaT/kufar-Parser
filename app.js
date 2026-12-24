@@ -6,17 +6,30 @@ function esc(x){const d=document.createElement('div');d.textContent=x??'';return
 function attrEsc(x){return esc(x).replaceAll('"','&quot;')}
 const foundByProfile = new Map();
 
-const marketLive = new Map();
+const sidebarDeals = new Map();
 window.sidebarCount = id => {
-  const count=foundByProfile.get(id)??0;
-  return '('+count+(marketLive.has(id)?' - '+marketLive.get(id):'')+')';
+  const {hot,total}=sidebarDeals.get(id)??{hot:0,total:0};
+  return hot+'/'+total;
 };
-function updateCounts(counts,live) {
-  if(live)for(const [id,n] of Object.entries(live))marketLive.set(id,n);
-  for (const [id, count] of Object.entries(counts)) foundByProfile.set(id, count);
-  for (const el of document.querySelectorAll('#tabs [data-count-for]')) {
-    el.textContent = window.sidebarCount(el.dataset.countFor);
-    if(marketLive.has(el.dataset.countFor))el.title='Для покупки - в продаже по последней проверке';
+window.sidebarHint = id => {
+  const [hot,total]=window.sidebarCount(id).split('/');
+  return 'Выгодных — '+hot+'\nДля покупки — '+total;
+};
+window.showSidebarDeals = counts => {
+  sidebarDeals.clear();
+  for(const [id,pair] of counts)sidebarDeals.set(id,pair);
+  updateCounts({});
+};
+function updateCounts(counts,reset=false) {
+  for (const [id,count] of Object.entries(counts)){
+    foundByProfile.set(id,count);
+    if(reset&&count===0)sidebarDeals.delete(id);
+  }
+  for(const el of document.querySelectorAll('#tabs [data-count-for]')){
+    const id=el.dataset.countFor, value=window.sidebarCount(id);
+    if(el.textContent!==value)el.textContent=value;
+    const hint=window.sidebarHint(id);
+    if(el.getAttribute('aria-label')!==hint)el.setAttribute('aria-label',hint);
   }
 }
 
@@ -568,7 +581,7 @@ function card(a){
   return `<article class="card ${wasSent(a.ad_id) ? 'sent' : ''} ${a.pinned?'pinned':''}">${a.image_url?`<img src="${attrEsc(a.image_url)}" loading="lazy">`:''}<div class="info"><h3>${esc(/[^.\s…]/u.test(title) ? title : 'Без названия')}</h3><div class="price">${price}${a.usd!=null?' · '+Number(a.usd).toFixed(2)+' USD':''}</div>${a.markers?.length?'<div class="urgent-label">🔥 '+esc(a.markers.join(' · '))+'</div>':''}<p>${esc(a.area_name)} ${a.list_time?'· '+esc(a.published || a.list_time):''}</p><span class="sent-label">✓ Сообщение отправлено</span><a href="${attrEsc(a.ad_link)}" target="_blank" rel="noopener">Открыть объявление →</a><textarea class="message" id="msg-${a.ad_id}" placeholder="Сообщение продавцу"></textarea><button class="send" onclick="sendMessage('${a.ad_id}')">Отправить сообщение</button></div></article>`}
 async function sendMessage(id){const box=document.querySelector('#msg-'+id),text=box.value.trim();if(!text)return toast('Введите текст сообщения',false);if(!confirm('Отправить это сообщение продавцу на Kufar?'))return;const button=document.querySelector(`button[onclick="sendMessage('${id}')"]`);button.disabled=true;button.textContent='Отправляем…';try{const r=await fetch('/api/message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ad_id:id,text})}),data=await r.json();if(!r.ok || data.ok !== true)throw Error(data.detail||'Не удалось отправить сообщение');box.value='';if(markSent(id))toast('Сообщение отправлено на Kufar',true);else toast('Отправлено. Отметка сохранена только до перезагрузки страницы',false)}catch(e){toast(e.message||'Ошибка отправки',false)}finally{button.disabled=false;button.textContent='Отправить сообщение'}}
 async function resetFilter(){if(!profile)return toast('Сначала выберите фильтр',false);if(!confirm('Очистить все условия поиска в этом фильтре?'))return;document.querySelector('#f-query').value='';publication.load();restoreChoices(filters.find(f=>f.profile===profile)?.purchase?{purchase:{regions:{7:[]},circles:{'5:144':30,uruchye:30}}}:{});renderPhrases([]);renderPhrases([],'exclude');document.querySelector('#f-min').value='';document.querySelector('#f-max').value='';document.querySelector('#f-private').checked=!document.getElementById('purchase-zones').hidden;document.querySelector('#f-non-private').checked=false;document.getElementById('f-free').checked=false;syncPriceFields();changed(0);await flush()}
-async function clearAds(){if(!profile)return toast('Сначала выберите фильтр',false);if(profile==='test')return toast('Тестовая карточка доступна только для проверки сообщения',false);const current=profile;try{const r=await fetch('/api/clear-ads?profile='+encodeURIComponent(profile),{method:'POST'}),data=await r.json();if(!r.ok)throw Error(data.detail||'Не удалось очистить список');updateCounts({[current]:0});if(current!==profile)return;poll++;total=loaded=0;showTotals();renderedKey='';document.querySelector('#grid').innerHTML='<div class="empty">Список объявлений очищен</div>';toast('Список объявлений очищен',true)}catch(e){toast(e.message||'Ошибка очистки списка',false)}}
+async function clearAds(){if(!profile)return toast('Сначала выберите фильтр',false);if(profile==='test')return toast('Тестовая карточка доступна только для проверки сообщения',false);const current=profile;try{const r=await fetch('/api/clear-ads?profile='+encodeURIComponent(profile),{method:'POST'}),data=await r.json();if(!r.ok)throw Error(data.detail||'Не удалось очистить список');updateCounts({[current]:0},true);if(current!==profile)return;poll++;total=loaded=0;showTotals();renderedKey='';document.querySelector('#grid').innerHTML='<div class="empty">Список объявлений очищен</div>';toast('Список объявлений очищен',true)}catch(e){toast(e.message||'Ошибка очистки списка',false)}}
 const grid = document.getElementById('grid');
 const pageSize = 40;
 let feedKey = '', total = 0, loaded = 0, loadingMore = false;
@@ -769,11 +782,13 @@ function initSpeechAlerts() {
 const speechAlerts = initSpeechAlerts();
 window.speechAlerts = speechAlerts;
 
-let feedBusy
+let feedRequest
 async function refresh(more = false, user = false){
-  if(feedBusy&&!user&&!more)return
-  const job=(user||more)&&window.kBusy?.start(grid,more?'Загружаем ещё объявления':'Загружаем объявления',{cards:true})
-  if(job)feedBusy=job
+  feedRequest?.abort()
+  const controller=new AbortController()
+  feedRequest=controller
+  const inline=document.body.classList.contains('inline-feed')
+  const job=(user||more)&&!inline&&!grid.querySelector('.card')&&window.kBusy?.start(grid,more?'Загружаем ещё объявления':'Загружаем объявления',{cards:true})
   const request = ++poll;
   try {
     if(!profile && !activeFolder){document.querySelector('#status').textContent='Создайте фильтр, чтобы начать поиск';document.querySelector('#grid').innerHTML='';return}
@@ -786,12 +801,13 @@ async function refresh(more = false, user = false){
         renderedKey = 'test';
       }
     }
-    const r = await fetch('/api/status?' + (test ? 'profile=test&limit=0' : feedQuery(more)) + speechAlerts.cursor(), sidebarUI.feedOptions());
+    const r = await fetch('/api/status?' + (test ? 'profile=test&limit=0' : feedQuery(more)) + speechAlerts.cursor(), {...sidebarUI.feedOptions(),signal:controller.signal});
+    if(request!==poll)return;
     const s = await r.json();
     if (request !== poll) return;
     if(!job&&r.ok)window.kBusy?.stop(grid)
     if (!r.ok) throw Error('Ошибка получения статуса');
-    updateCounts(s.counts ?? {[profile]:s.found},s.market_live);
+    updateCounts(s.counts ?? {[profile]:s.found});
     sidebarUI.status(s.active || [], s.folder_counts, s.timers);
     sidebarUI.paintBadges(s.unread);
     favorites.sync(s.favorite_versions || {}, s.negative_ids || []);
@@ -834,7 +850,10 @@ async function refresh(more = false, user = false){
       document.querySelector('#status').textContent='Не удалось получить статус поиска';
       if(job)job.fail('Не удалось получить объявления',()=>refresh(more,true))
     }
-  } finally { if(job){job.finish();if(feedBusy===job)feedBusy=null} }
+  } finally {
+    if(job)job.finish()
+    if(feedRequest===controller)feedRequest=null
+  }
 }
 const form = document.getElementById('filters');
 const fold = document.getElementById('fold');
@@ -1234,4 +1253,4 @@ async function startFeed(){
  try{await loadFilters(job)}catch(e){job?.fail('Не удалось загрузить фильтры',startFeed);toast(e.message,false)}
  finally{job?.finish()}
 }
-startFeed();setInterval(refresh,3000);
+startFeed();setInterval(()=>{if(!feedRequest)refresh()},3000);

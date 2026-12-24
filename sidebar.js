@@ -123,7 +123,7 @@ const sidebarUI = (() => {
     const link = `<button class="filter-link ${active?'active':''}" data-id="${id}"
       draggable="${!test && !marketUI.isMarket(f.profile)}" title="${attrEsc(f.name)}" aria-current="${active}">
       ${test?'◇':'<i class="light"></i>'}<span class="name"><span class="filter-title">${esc(f.name)}</span>${test?'':'<small class="filter-clock" role="timer"></small>'}</span>
-      ${test?'':`<span data-count-for="${id}">${window.sidebarCount?.(f.profile)??'('+(foundByProfile.get(f.profile)??0)+')'}</span>`}</button>`;
+      ${test?'':`<span data-count-for="${id}" aria-label="${attrEsc(window.sidebarHint?.(f.profile)??'')}">${window.sidebarCount?.(f.profile)??'0/0'}</span>`}</button>`;
     if (test) return link;
     const label = attrEsc(f.name);
     return `<div class="filter-row" data-profile="${id}">${link}
@@ -581,7 +581,7 @@ const sidebarUI = (() => {
   };
   function feedOptions() {
     return {method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({badges:true,market_tab:marketUI.tab,sale_period:marketUI.salePeriod,market_ids:filters.filter(f=>marketUI.isMarket(f.profile)).map(f=>f.profile),negative:activeFolder===negativeFeed,favorites:activeFolder===savedFeed, groups:groups().map(g=>g.ids), selected:groups().indexOf(activeFolder)})};
+      body:JSON.stringify({badges:true,market_tab:marketUI.tab,sale_period:marketUI.salePeriod,inline_stats:document.body.classList.contains('inline-feed'),negative:activeFolder===negativeFeed,favorites:activeFolder===savedFeed, groups:groups().map(g=>g.ids), selected:groups().indexOf(activeFolder)})};
   }
   async function clone(ids, folder=null) {
     if (pending) throw Error('Дождитесь сохранения папок');

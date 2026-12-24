@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parent
 DB = ROOT/'data'/'radar.sqlite3'
 router = APIRouter()
 DAY = 86400
-LOCK = asyncio.Lock()
+# Dashboard requests are coalesced by snapshot().
 
 
 @router.get('/radar.js')
@@ -291,26 +291,30 @@ def collect(db):
                 if not row:
                     continue
                 live[fid]=row
+                s=json.loads(summary or '{}')
+                d=None
                 if analytics:
+                    # add(card,None) already hydrated the lot. Evaluate each source
+                    # once, using the current watch details rather than the old ad.
                     for key in members[fid]:
-                        add(card,key)
+                        if key and key not in row['sources']:
+                            row['sources'].append(key)
                     if any(zone.applies(k) for k in members[fid]):
-                        detail=json.loads(details or '{}')
-                        row['tradeKind']=zone.card_kind(card,detail)
-                        summary_data=json.loads(summary or '{}')
+                        d=json.loads(details or '{}')
+                        row['tradeKind']=zone.card_kind(card,d)
                         row['marketSources']=[k for k in members[fid] if not zone.applies(k)
-                            or zone.matches_market(rules.get(k,{}),card,detail,summary_data)]
+                            or zone.matches_market(rules.get(k,{}),card,d,s)]
                         row['purchaseSources']=[k for k in row['marketSources'] if not zone.applies(k)
-                            or zone.matches_area_seller(rules.get(k,{}),card,detail)]
+                            or zone.matches_area_seller(rules.get(k,{}),card,d)]
                 else:
                     row['liked']=True
-                s=json.loads(summary or '{}')
                 if s.get('checked',0)>=row['checked']:
                     row.update(checked=s.get('checked',0),status=s.get('known','unknown'),
                                previous=s.get('previous'),sale=s.get('disappeared'))
                     if s.get('price') is not None:
                         row['price']=s['price']
-                    d=json.loads(details or '{}')
+                    if d is None:
+                        d=json.loads(details or '{}')
                     row['seller']=d.get('seller_ref') or row['seller']
                     if d.get('seller_count'):row['sellerCount']=d['seller_count']
                     row['text']=d.get('description') or row['text']
@@ -463,6 +467,18 @@ def photo_matches(cards):
     return hashes
 
 
+@lru_cache(maxsize=18000)
+def _price_inputs(title, text, product_class, sources):
+    import pricing
+    facts, photo, ocr, record = json.loads(sources)
+    return pricing.profile(dict(title=title, text=text, productClass=product_class,
+                                ai={'facts':facts}, photoModel=photo, ocr_confirmed=ocr), record)
+
+def _pricing(item, facts, record):
+    sources = json.dumps([facts,item.get('photoModel'),item.get('ocr_confirmed'),record],
+                         ensure_ascii=False,separators=(',',':'))
+    return _price_inputs(item['title'],(item.get('text') or '')[:2400],item.get('productClass'),sources).copy()
+
 def dashboard():
     now=time.time()
     with closing(database()) as db, db:
@@ -580,11 +596,11 @@ def dashboard():
             record=records.get(key,{})
             parsed=inputs[3].get(key,(0,None))[1] or {}
             ai=learned.get(key) or {}
-            profiles[key]=item['pricing']=pricing.profile({**item,'ai':{'facts':{**parsed,**(ai.get('facts') or {})}}},record)
+            profiles[key]=item['pricing']=_pricing(item,{**parsed,**(ai.get('facts') or {})},record)
             aq.apply(item,profiles[key],record)
         for key,entry in pool.items():
             if key not in profiles:
-                profiles[key]=pricing.profile({'title':entry[0]}, {})
+                profiles[key]=_pricing({'title':entry[0]}, {}, {})
         models,lookup=model_match.prepare(pool,cards,profiles,learned)
         from category_passport import describe
         for uid,row in cards.items():
@@ -593,7 +609,7 @@ def dashboard():
             info=learned.get(uid)
             if info:
                 links={k:(s,f,d) for k,s,f,d in info.pop('links')}
-                candidates=set(links).intersection(pool)
+                candidates={key for key in links if key in pool}
                 row['ai']=info
             else:
                 candidates=set().union(*(index[w,frozenset(sig[1])] for w in sig[0]))
@@ -786,10 +802,88 @@ async def history_list():
     return await asyncio.to_thread(read_prices)
 
 
-@router.get('/api/radar')
+# Keep one coherent, pre-encoded snapshot. Concurrent readers share a build,
+# and a mutation fences off any build that started before the write.
+from fastapi import Response
+from fastapi.encoders import jsonable_encoder
+
+_snapshot = _building = None
+_epoch = 0
+_REFRESH = 15
+_MAX_AGE = 90
+
+def invalidate():
+    global _epoch, _snapshot
+    _epoch += 1
+    _snapshot = None
+
+def _build():
+    import hashlib
+    value = dashboard()
+    try:
+        body = json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(',', ':')).encode()
+    except TypeError:
+        body = json.dumps(jsonable_encoder(value), ensure_ascii=False, allow_nan=False, separators=(',', ':')).encode()
+    return value, body, '"' + hashlib.sha256(body).hexdigest() + '"', time.monotonic()
+
+async def _publish(version):
+    global _snapshot
+    try:
+        value = await asyncio.to_thread(_build)
+        if version == _epoch:
+            _snapshot = value
+    except Exception:
+        logging.exception("Ошибка обновления Радара")
+        raise
+
+def _observe(task):
+    if not task.cancelled():
+        task.exception()
+
+async def snapshot(fresh=False):
+    global _building
+    while True:
+        current = _snapshot
+        age = time.monotonic() - current[3] if current else float('inf')
+        if not fresh and age < _REFRESH:
+            return current
+        if _building is None or _building.done():
+            _building = asyncio.create_task(_publish(_epoch))
+            _building.add_done_callback(_observe)
+        if not fresh and age < _MAX_AGE:
+            return current
+        await asyncio.shield(_building)
+        if _snapshot is not None:
+            return _snapshot
+
 async def data():
-    async with LOCK:
-        return await asyncio.to_thread(dashboard)
+    return (await snapshot(True))[0]
+
+@router.get('/api/radar')
+async def radar_response(request: Request):
+    _, body, tag, _ = await snapshot(request.headers.get('x-radar-fresh') == '1')
+    headers = {'ETag': tag, 'Cache-Control': 'private, no-cache'}
+    if request.headers.get('if-none-match') == tag:
+        return Response(status_code=304, headers=headers)
+    return Response(body, media_type='application/json', headers=headers)
+
+class RadarWrites:
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if (scope['type'] != 'http' or scope['method'] not in ('PUT','PATCH','DELETE','POST')
+                or scope['path'] in ('/api/status','/api/retail','/api/unread/viewed')
+                or not scope['path'].startswith(('/api/radar','/api/market/', '/api/favorites/',
+                    '/api/analytics', '/api/filters', '/api/catalog-review/', '/api/rating-policy',
+                    '/api/trade-policy', '/api/factory-', '/api/clear-ads'))):
+            return await self.app(scope, receive, send)
+
+        async def changed(message):
+            if message['type'] == 'http.response.start' and 200 <= message['status'] < 300:
+                invalidate()
+            await send(message)
+        await self.app(scope, receive, changed)
 
 
 def backup():

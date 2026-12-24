@@ -116,6 +116,7 @@ async def lifespan(app):
 
 app = FastAPI(title="Kufar Monitor", lifespan=lifespan)
 import radar
+app.add_middleware(radar.RadarWrites)
 app.include_router(radar.router)
 app.include_router(favorites.router)
 app.include_router(lot_notes.router)
@@ -513,6 +514,7 @@ class FeedGroups(BaseModel):
     sale_period: int = Field(default=0, ge=0, le=5)
     market_ids: list[str] = Field(default_factory=list)
     badges: bool = False
+    inline_stats: bool = False
 
 
 def folder_feed(ids):
@@ -576,7 +578,8 @@ async def grouped_status(layout: FeedGroups, profile: str = "test", offset: int 
         feed=dict(feed,ads=ads,found=len(ads),reset_at=str(feed.get('reset_at') or feed.get('started_at'))+review+str(hash(frozenset(ids))))
     if layout.market_tab == 9 and feed and feed.get("market_stats"):
         feed = dict(feed, market_stats=dict(feed["market_stats"], withdrawn_found=feed["found"]))
-    result = status_page(profile, offset, limit, known, generation, speech_after, feed)
+    result = status_page(profile, offset, limit, known, generation, speech_after, feed,
+                         summary_only=layout.inline_stats and bool(feed and feed.get('market_stats')))
     if layout.market_ids:
         totals,live = await market.counts(purchase=True, include_live=True)
         result["market_live"] = {key:live.get(key,0) for key in layout.market_ids if key.startswith("mkt_")}
@@ -603,7 +606,7 @@ async def status(profile: str = "iphone", offset: int = 0, limit: int | None = N
     return status_page(profile, offset, limit, known, generation, speech_after)
 
 
-def status_page(profile, offset, limit, known, generation, speech_after, feed=None):
+def status_page(profile, offset, limit, known, generation, speech_after, feed=None, *, summary_only=False):
     if feed is None:
         ensure_profile(profile)
     state = feed if feed is not None else visible_state(states[profile],profile)
@@ -628,9 +631,9 @@ def status_page(profile, offset, limit, known, generation, speech_after, feed=No
             value = parse_timestamp(ad.get("list_time"))
             return value.timestamp() if value else float("-inf")
         state["ads"].sort(key=published, reverse=True)
-    return {**state, "ads": state["ads"][offset:offset + limit],
+    return {**state, "ads": [] if summary_only else state["ads"][offset:offset + limit],
             "speech": list(announcements(speech_after)) if speech_after is not None else [],
-            "counts": {key: visible_state(value,key)["found"] for key, value in states.items() if key != "test"},
+            "counts": {} if summary_only else {key: visible_state(value,key)["found"] for key, value in states.items() if key != "test"},
             "active": [key for key, value in states.items() if value["running"]],
             "timers": filter_timers(),
             "offset": offset, "generation": current}

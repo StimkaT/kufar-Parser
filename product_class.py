@@ -16,6 +16,8 @@ COPY = re.compile(r'\b(?:реплика|копия|подделка|неориг
 LEVEL = re.compile(r'\b(?:нивелир\w*|лазерн\w* уровень|уровень лазерн\w*)\b')
 CODE = re.compile(r'\b(?=[a-zа-я0-9-]*\d)[a-zа-я]{2,}[-]?\d[\da-zа-я-]*\b')
 
+from functools import lru_cache
+
 def classify(row):
     title = row['title'].casefold()
     description = str(row.get('text') or '')[:5000].casefold()
@@ -27,6 +29,10 @@ def classify(row):
             continue
     brand = ' '.join(v for k,v in fields.items() if k in ('бренд','марка','производитель','brand') or k.endswith('_brand'))
     model = fields.get('модель') or fields.get('model') or ''
+    return _classification(title,description,brand,model)
+
+@lru_cache(maxsize=16000)
+def _classification(title,description,brand,model):
     code = CODE.search(model+' '+title)
     identity = code.group() if code else ''
     for source in (title, description):

@@ -236,6 +236,18 @@ def available(uid, status, closed):
     return str(uid) not in closed and status not in ('sold','removed','expired','absent')
 
 
+from functools import lru_cache
+
+# Cache decisions, never mutable cards. A change to the rule or the stored
+# listing automatically gives a different key, including seller/zone changes.
+@lru_cache(maxsize=8192)
+def _eligibility(rule_json, raw, details, price):
+    rule = json.loads(rule_json)
+    card, detail = json.loads(raw), json.loads(details or '{}')
+    if not zone.matches_market(rule,card,detail,{'price':price}):
+        return False, False
+    return True, zone.matches_area_seller(rule,card,detail)
+
 async def dashboard(profile, tab, state):
     rule = zone.rules().get(profile,{}) if zone.applies(profile) else {}
     closed = closed_deals() if zone.applies(profile) else frozenset()
@@ -259,11 +271,11 @@ async def dashboard(profile, tab, state):
                     continue
                 metric = measure(card, json.loads(summary or "{}"))
                 if not disposition and not expires and zone.applies(profile):
-                    detail = json.loads(details or '{}')
-                    if not zone.matches_market(rule,card,detail,{'price':metric['last']}):
+                    matches, nearby = _eligibility(version[2],raw,details,metric['last'])
+                    if not matches:
                         continue
                     prices.append(metric)
-                    if not zone.matches_area_seller(rule,card,detail):
+                    if not nearby:
                         continue
                 metric["purchase"] = not zone.applies(profile) or (
                     not disposition and not expires and available(card['ad_id'],metric['known'],closed))
@@ -310,9 +322,12 @@ async def register_trade(db):
             return True
         return zone.visible(profile,json.loads(raw or '{}'),json.loads(details or '{}'))
     await db.create_function('visible_trade',3,allowed)
-    await db.create_function('buy_trade',4,lambda profile,raw,details,summary:
-        not zone.applies(profile) or zone.matches_purchase(rules.get(profile,{}),json.loads(raw or '{}'),
-            json.loads(details or '{}'),json.loads(summary or '{}')))
+    # The two aggregates can ask about the same row consecutively.
+    @lru_cache(maxsize=1)
+    def buy_trade(profile,raw,details,summary):
+        return not zone.applies(profile) or zone.matches_purchase(
+            rules.get(profile,{}),json.loads(raw or '{}'),json.loads(details or '{}'),json.loads(summary or '{}'))
+    await db.create_function('buy_trade',4,buy_trade)
 
 
 async def refresh_trade(ad):
