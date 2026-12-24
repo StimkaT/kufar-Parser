@@ -250,6 +250,12 @@ const sidebarUI = (() => {
       if (Number.isFinite(stats.elapsed))
         lines.push('Длительность — ' + duration(stats.elapsed + (stats === timer ? elapsed : 0)));
     } else lines.push(checking ? 'Начинается проверка' : 'Данных о проверке пока нет');
+    const valuation = valuations?.[id];
+    if (valuation) {
+      const recent = valuation.recent || 0;
+      lines.push('Для покупки — ' + (valuation.total - recent),
+        'Сняты менее 72 ч назад — ' + recent, 'Оценено ИИ — ' + valuation.done + ' из ' + valuation.total);
+    }
     if (statusKnown && !live.has(id)) lines.push('Поиск остановлен');
     else if (checking) {
       const remaining = scans[id]?.interval - timer.elapsed - elapsed;

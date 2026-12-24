@@ -1,6 +1,7 @@
 """Independent, restartable low-priority worker. No remote inference."""
 from ml_core import *
 import parse_queue
+import ai_scope
 import model_desk as desk
 import sys, psutil, httpx, base64, logging
 import device_stats
@@ -277,6 +278,8 @@ def predictions(db,session,adapter,entries,rows,guard,expected,yield_to_reserve=
     # Finish fresh groups before spending another pass on malformed outputs.
     for indices in groups(rows,DESCRIPTION_LIMIT,prior):
         if yield_to_reserve():return
+        indices=[i for i in indices if ai_scope.allowed(db,entries[i][0])]
+        if not indices:continue
         i=indices[0]
         if counts[i]>=len(limits):
             reserve_ids.append(i)
@@ -302,6 +305,7 @@ def predictions(db,session,adapter,entries,rows,guard,expected,yield_to_reserve=
         pending,invalid=invalid,[]
         for i in pending:
             if yield_to_reserve():return
+            if not ai_scope.allowed(db,entries[i][0]):continue
             try:
                 out=run([i])[0]
             except TimeoutError:
@@ -438,6 +442,7 @@ def lora_batch(db,session,adapter,entries,limit,alive,pending=None,*,defer=False
         uid,_,h=entries[i]
         row=rows[i]
         if not guard():break
+        if not ai_scope.allowed(db,uid):continue
         fallback=None
         if out is None:
             if used is not None:used.append(uid)
@@ -509,7 +514,7 @@ RESULT_SQL = ('UPDATE ml_items SET result=? WHERE uid=? AND fingerprint=? '
 
 def calculate(db,conf):
     rev=setting(db,'revision')
-    items=db.execute('SELECT uid,body,parsed,vector,fingerprint FROM ml_items').fetchall()
+    items=db.execute(f'SELECT uid,body,parsed,vector,fingerprint FROM ml_items i WHERE {ai_scope.clause(db)}').fetchall()
     parsed_ids={i for i,_,p,_,_ in items if p}
     fixes={}
     pairs=defaultdict(dict)
@@ -597,7 +602,7 @@ class Ranking:
         rev = (setting(db,'revision'),conf['learn'])
         age = time.monotonic()-self.last
         if rev != self.revision or age > 600 or (
-                age > 90 and db.execute('SELECT COUNT(*) FROM ml_items WHERE result IS NULL').fetchone()[0]>=10):
+                age > 90 and db.execute(f'SELECT COUNT(*) FROM ml_items i WHERE result IS NULL AND {ai_scope.clause(db)}').fetchone()[0]>=10):
             self.future = pool.submit(rank_background,path,conf.copy())
             self.revision = rev
 
@@ -673,7 +678,7 @@ def main(parent):
                 if not c['gpu']:options['num_gpu']=0
                 since=0 if c['backlog'] else setting(db,'since',time.time())
                 def batch(column,n):
-                    return db.execute(f"""SELECT uid,body,fingerprint FROM ml_items WHERE {column} IS NULL
+                    return db.execute(f"""SELECT uid,body,fingerprint FROM ml_items i WHERE {ai_scope.clause(db)} AND {column} IS NULL
                         AND created>=? ORDER BY created DESC,json_extract(body,'$.posted') DESC LIMIT ?""",(since,n)).fetchall()
                 consumed=0
                 # A shared runtime belongs to the interactive clients. Do not evict
@@ -684,6 +689,8 @@ def main(parent):
                         if not entries:break
                         state(db,message='Поиск похожих товаров',model=model)
                         if not psutil.pid_exists(parent) or p!=desk.policy(db):break
+                        entries=[e for e in entries if ai_scope.allowed(db,e[0])]
+                        if not entries:break
                         inputs=[]
                         for _,body,_ in entries:
                             r=json.loads(body)

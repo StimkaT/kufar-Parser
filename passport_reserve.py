@@ -1,5 +1,6 @@
 """Versioned, evidence-checked fallback passports for the current LoRA queue."""
 import json,re,time
+import ai_scope
 import ml_core as ml
 from passport_validation import validated
 from lora_retry import strict_object
@@ -65,6 +66,9 @@ def query(db):
     accepted=f"(f.adapter=?2 AND f.revision={REVISION} AND f.model=s.version AND f.model!='' AND i.parsed IS NOT NULL)" if exists else '0'
     where=f"""({manual} OR (i.created>=?1 AND (i.parsed IS NULL OR s.version IS NOT ?2)
               AND NOT coalesce({accepted},0)))"""
+    scope=ai_scope.clause(db)
+    where=f"({where}) AND {scope}"
+    accepted=f"({accepted}) AND {scope}"
     return join,where,accepted
 
 def counts(db,since,adapter):

@@ -1,5 +1,6 @@
 """Local auction analysis. The UI process uses only the standard library."""
 import json, hashlib, re, statistics, time, sqlite3, os, subprocess
+import ai_scope
 from pathlib import Path
 from contextlib import closing
 
@@ -142,7 +143,7 @@ def vote(db,body):
     put(db,'revision',time.time())
 
 def metrics(db):
-    count,parsed,ready=db.execute('SELECT count(*),count(parsed),count(result) FROM ml_items').fetchone()
+    count,parsed,ready=db.execute(f'SELECT count(*),count(parsed),count(result) FROM ml_items i WHERE {ai_scope.clause(db)}').fetchone()
     adapter=setting(db,'training_adapter','')
     queue=None
     if adapter and db.execute("SELECT 1 FROM sqlite_master WHERE name='passport_source'").fetchone():

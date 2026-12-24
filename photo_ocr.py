@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS accepted(uid TEXT,key TEXT,value TEXT,hash TEXT,line 
 """
 @contextmanager
 def db():
-    with closing(sqlite3.connect(path,timeout=8)) as c,c:
+    with closing(sqlite3.connect(path,timeout=8,uri=True)) as c,c:
         yield c
 
 def init():
@@ -170,8 +170,14 @@ def approvals():
 
 def next_task(cfg):
     with db() as c:
-        return c.execute("""SELECT l.uid,l.url,l.hash FROM links l LEFT JOIN originals o ON o.hash=l.hash
-            WHERE l.retry<=? AND (l.hash IS NOT NULL AND (o.report IS NULL AND (l.priority OR
+        import radar
+        scope = '1'
+        if radar.DB.exists():
+            c.execute("ATTACH DATABASE ? AS inventory", (radar.DB.resolve().as_uri()+'?mode=ro',))
+            if c.execute("SELECT 1 FROM inventory.sqlite_master WHERE name='ai_scope'").fetchone():
+                scope = "l.uid IN (SELECT uid FROM inventory.ai_scope WHERE deadline=0 OR deadline>unixepoch('now','subsec'))"
+        return c.execute(f"""SELECT l.uid,l.url,l.hash FROM links l LEFT JOIN originals o ON o.hash=l.hash
+            WHERE {scope} AND l.retry<=? AND (l.hash IS NOT NULL AND (o.report IS NULL AND (l.priority OR
             (? AND (?=0 OR (SELECT COUNT(*) FROM links z WHERE z.uid=l.uid AND z.rowid<=l.rowid)<=?)))))
             ORDER BY l.priority DESC,l.rowid DESC LIMIT 1""",(time.time(),cfg['auto'],cfg['depth'],cfg['depth'])).fetchone()
 
@@ -242,6 +248,10 @@ async def worker():
                         limit=2**21,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
                 status='Распознавание №'+uid
                 raw,_=await asyncio.to_thread(raw_photo,h)
+                import radar, ai_scope
+                if radar.DB.exists():
+                    with readonly(radar.DB) as inventory:
+                        if not ai_scope.allowed(inventory,uid):continue
                 result=await asyncio.wait_for(scan(proc,raw,cfg),180)
                 if result.get('pause'):
                     status='Пауза · нагрузка на ПК'

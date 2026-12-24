@@ -147,7 +147,7 @@ const assert=require('node:assert')
   const proto=w.HTMLElement.prototype, offsets=new WeakMap(), original=w.profile
   const timers={mkt_personal_a:{phase:'checking',elapsed:2,rows:100,pages:1}}
   w.sidebarUI.status(Object.keys(timers),null,timers)
-  w.sidebarUI.setAiProgress({mkt_personal_a:{done:75,total:100}})
+  w.sidebarUI.setAiProgress({mkt_personal_a:{done:75,total:100,recent:12}})
   Object.defineProperty(proto,'scrollTop',{configurable:true,
    get(){return offsets.get(this)??0},
    set(value){
@@ -166,6 +166,10 @@ const assert=require('node:assert')
     const bar=$('#market-list .filter-link[data-id="'+id+'"] .ai-progress')
     assert.equal(bar.textContent,id.endsWith('_a')?'ИИ 75 / 100 · 75%':'ИИ 0 / 0 · 0%')
     assert.equal(bar.style.getPropertyValue('--evaluated'),id.endsWith('_a')?'75%':'0%')
+    if(id.endsWith('_a')){
+     const hint=w.sidebarUI.filterHint(bar.closest('.filter-link'))
+     assert.match(hint,/Для покупки — 88\nСняты менее 72 ч назад — 12\nОценено ИИ — 75 из 100/)
+    }
    }
   } finally {
    delete proto.scrollTop

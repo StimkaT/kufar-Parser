@@ -821,7 +821,7 @@ function draw(){
  const progress=db.valuationProgress
  if(tab==='Радар'&&progress){
   const summary=document.createElement('small')
-  summary.textContent='Оценка всей базы · '+(progress.total-progress.left)+' из '+progress.total+' · Осталось '+progress.left+' · Невозможно оценить '+progress.unpriced+' · Ошибок '+progress.errors+(progress.left?(progress.minutes==null?' · Замер скорости':' · ≈ '+Math.max(1,progress.minutes)+' мин'):'')
+  summary.textContent='ИИ · Для покупки и снятые менее 72 ч назад · Оценено '+(progress.done??(progress.total-progress.left))+' из '+progress.total+' · Осталось '+progress.left+' · Невозможно оценить '+progress.unpriced+' · Ошибок '+progress.errors+(progress.left?(progress.minutes==null?' · Замер скорости':' · ≈ '+Math.max(1,progress.minutes)+' мин'):'')
   summary.className='valuation-progress'
   out.before(summary)
  }

@@ -72,6 +72,8 @@ async def recognize(row,cpu,policy=None,mark=None):
 class Queue:
     def __init__(self):
         self.jobs={}
+        self.limits=None
+        self.scope_db=None
         self.active=set()
         self.times=deque(maxlen=150)
         self.running=False
@@ -115,14 +117,18 @@ class Queue:
         if profile['query'] and row['identity']=='unknown' and retail.valid_query(profile['query'], manual=bool(manual)):
             row['identity']='full'
 
-    def plan(self,inputs,cards,records,publish=True):
+    def plan(self,inputs,cards,records,publish=True,*,limits=None):
         path,quotes,retries,ml,config=inputs
         jobs={}
         stat=Counter()
         changes=[]
         now=time.time()
         for uid,row in cards.items():
-            if row.get('status') in ('sold','removed','expired','absent') or row.get('archived'):
+            row.pop('valuation', None)
+            if limits is not None:
+                if uid not in limits or (limits[uid] and limits[uid] <= now):
+                    continue
+            elif row.get('status') in ('sold','removed','expired','absent') or row.get('archived') or row.get('canBuy') is False:
                 continue
             d=records.get(uid,{})
             query=row.get('retailQuery')
@@ -172,14 +178,20 @@ class Queue:
                 old={t[0]:t for t in db.execute('SELECT * FROM results')}
                 db.executemany('INSERT OR REPLACE INTO results VALUES(?,?,?,?)',
                                [item for item in changes if old.get(item[0])!=item])
+            self.limits=limits
             self.jobs=jobs
         recent=[s for s in self.times.copy() if now-s<1800]
         left=sum(stat[k] for k in (WAIT,ERROR,PHOTO,LOOK))
         eta=round(left*(now-recent[0])/(len(recent)-1)/60) if left and len(recent)>=5 else None
-        return dict(total=sum(stat.values()),left=left,errors=stat[ERROR],unpriced=stat[NONE],minutes=eta)
+        return dict(done=stat[MARKET]+stat[STORE],total=sum(stat.values()),left=left,errors=stat[ERROR],unpriced=stat[NONE],minutes=eta)
 
     async def process(self,k,task):
         _,path,uid,query,row,cpu=task
+        def eligible():
+            limits=self.limits
+            return limits is None or (uid in limits and (not limits[uid] or limits[uid]>time.time()))
+        if not eligible():
+            return
         retry=False
         self.active.add(k)
         try:
@@ -192,6 +204,11 @@ class Queue:
                             return
                 elif db.execute('SELECT 1 FROM vision WHERE uid=? AND rev=?',(uid,revision(row))).fetchone():
                     return
+            if self.scope_db is not None:
+                import ai_scope
+                if not await asyncio.to_thread(ai_scope.ready,self.scope_db,uid):
+                    return
+            if not eligible():return
             if query:
                 data=await retail.lookup(query)
                 if data.get('error'):
@@ -223,7 +240,7 @@ class Queue:
                 db.execute('INSERT OR REPLACE INTO retries VALUES(?,?,?)',(k,time.time()+60*2**tries,tries))
         finally:
             self.active.discard(k)
-            if retry:self.jobs.setdefault(k,task)
+            if retry and eligible():self.jobs.setdefault(k,task)
             else:self.jobs.pop(k,None)
 
     async def run(self):

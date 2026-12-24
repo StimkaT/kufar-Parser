@@ -1,5 +1,6 @@
 """Persistent per-ad cooldown. No raw model output or listing text in diagnostics."""
 import time
+import ai_scope
 import httpx
 import passport_versions as versions
 
@@ -16,9 +17,9 @@ def init(db):
     versions.reserve.migrate(db)
 
 def pending(db, since, limit):
-    return db.execute("""SELECT i.uid,body,i.fingerprint FROM ml_items i
+    return db.execute(f"""SELECT i.uid,body,i.fingerprint FROM ml_items i
         LEFT JOIN parse_retry r ON i.uid=r.uid AND i.fingerprint=r.fingerprint
-        WHERE parsed IS NULL AND created>=? AND (r.due IS NULL OR r.due<=?)
+        WHERE {ai_scope.clause(db)} AND parsed IS NULL AND created>=? AND (r.due IS NULL OR r.due<=?)
         ORDER BY r.due IS NULL DESC,created DESC,json_extract(body,'$.posted') DESC LIMIT ?""",
         (since,time.time(),limit)).fetchall()
 
@@ -27,7 +28,7 @@ def attempt(db,uid,h,row,model,options,available,extract,pack,enabled,adapter=''
     if model=='qwen3:4b' and 'qwen3:1.7b' in available:
         attempts.append(('qwen3:1.7b',0.15,1.15))
     for name,temp,penalty in attempts:
-        if not enabled():return 'paused'
+        if not enabled() or not ai_scope.allowed(db,uid):return 'paused'
         try:
             result=extract(row,name,dict(options,temperature=temp,repeat_penalty=penalty,seed=42))
             if adapter:
@@ -65,9 +66,9 @@ class Progress:
         self.done=self.fallback=self.errors=0
 
     def report(self,db,since):
-        total,held=db.execute("""SELECT count(*),coalesce(sum(r.due>?),0)
+        total,held=db.execute(f"""SELECT count(*),coalesce(sum(r.due>?),0)
             FROM ml_items i LEFT JOIN parse_retry r ON i.uid=r.uid AND i.fingerprint=r.fingerprint
-            WHERE parsed IS NULL AND created>=?""",(time.time(),since)).fetchone()
+            WHERE {ai_scope.clause(db)} AND parsed IS NULL AND created>=?""",(time.time(),since)).fetchone()
         rate=3600*self.done/max(1,time.monotonic()-self.start)
         msg=f'Осталось {total} · отложено {held} · ошибок {self.errors} · резерв {self.fallback}'
         if self.done>=3:
