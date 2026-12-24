@@ -1,0 +1,65 @@
+.tab-row .model-launch,#radar .bar .model-launch{
+ min-width:0;max-width:100%;padding:7px 12px;border:1px solid #335968;
+ border-radius:10px;font:500 13px/1.5 system-ui;color:#98f1dc;background:#172e3b;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums
+}
+#model-desk .md-row:has(details[open]){grid-template-columns:1.2fr 1.65fr 1fr}
+#model-desk .md-row details[open] summary{font-weight:600}
+#model-desk .md-row .md-bar{margin:0}
+#model-desk>.md-bar:first-child button:nth-child(2){color:#ffd7a0;border-color:#78593a}
+#model-desk>.md-bar:first-child button:nth-child(n+3){font-size:18px;line-height:19px}
+#model-desk .md-row .md-name button{font-size:17px}
+@media(max-width:800px){#model-desk .md-row:has(details[open]){grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
+@media(max-width:440px){#model-desk .md-row:has(details[open]){grid-template-columns:minmax(0,1fr)}}
+#model-desk{
+ margin:0 0 16px;width:100%;container-type:inline-size;
+ border:1px solid #38506b;border-radius:18px;padding:16px;
+ background:#111c2c;color:#e3edf8;box-shadow:0 20px 70px #020711aa;
+ font:14px/1.5 system-ui;text-align:left;box-sizing:border-box;color-scheme:dark
+}
+#model-desk [hidden]{display:none}
+#model-desk .md-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 12px}
+#model-desk strong{font-size:19px;margin-right:auto}
+#model-desk :is(button,select){
+ font:inherit;line-height:1.35;min-width:0;width:auto;margin:0;padding:7px 10px;
+ background:#22334c;border:1px solid #374b66;color:#ecf3ff;border-radius:9px;cursor:pointer
+}
+#model-desk :is(button,summary):hover{color:#9df5db}
+#model-desk :focus-visible{outline:2px solid #7fefcf;outline-offset:1px}
+#model-desk button[aria-pressed=true]{background:#19483e;border-color:#42b89e;color:#a6f9dc;opacity:1}
+#model-desk .md-row{display:grid;grid-template-columns:1.2fr 1.65fr 1fr 1.1fr;
+ gap:8px;align-items:center;background:#19273b;border-radius:12px;padding:12px;margin:6px 0}
+#model-desk .md-row>*{min-width:0}
+#model-desk select{width:100%;background:#101b2c;text-overflow:ellipsis}
+#model-desk .md-name{display:flex;gap:2px;align-items:center}
+#model-desk .md-name button{border:0;background:transparent;color:#88daca;padding:5px;font-size:17px}
+#model-desk summary{cursor:pointer;color:#afc7e5;padding:6px 2px;overflow-wrap:anywhere}
+#model-desk .md-live{color:#72e8c1}
+#model-desk .md-tip,#model-desk .md-row details[open]{grid-column:1/-1}
+#model-desk .md-tip,#model-desk .md-metrics{padding:10px;background:#0f1a2a;white-space:pre-line;
+ overflow-wrap:anywhere;border-radius:8px;margin-bottom:8px;color:#c2d5ee}
+#model-desk p,#model-desk .md-note{font:13px/1.5 system-ui;color:#9eb4d2;margin:7px 0}
+#model-desk .md-note{color:#ffd79c}
+#model-desk form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));align-items:end;gap:10px}
+#model-desk label{display:grid;gap:3px;color:#b8cce4;margin:0;font:13px/1.5 system-ui;min-width:0}
+@media(max-width:800px){
+ #model-desk .md-row{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+ #model-desk .md-name,#model-desk details{grid-column:1/-1}
+ #model-desk{padding:10px;}
+}
+@media(max-width:440px){#model-desk .md-row{grid-template-columns:minmax(0,1fr)}}
+
+#ai-content #model-desk .md-row details{margin:0;padding:0;border:none;background:transparent}
+#ai-content #model-desk form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))}
+#ai-content #model-desk :is(label,select,button){min-width:0;max-width:100%;white-space:normal}
+#ai-content #model-desk select{white-space:nowrap;width:100%}
+#model-desk .md-results{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr))}
+#model-desk .md-result{padding:12px;border:1px solid #354862;border-radius:10px;background:#101b2c;overflow-wrap:anywhere}
+#model-desk .md-result b{display:block;color:#9df5db}
+#model-desk .md-result small{display:block;margin-top:6px}
+#model-desk .md-result .md-best{color:#ffda8b}
+@container(max-width:820px){
+ #ai-content #model-desk .md-row{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+ #model-desk .md-name,#model-desk details{grid-column:1/-1}
+}
+@container(max-width:420px){#ai-content #model-desk .md-row{grid-template-columns:minmax(0,1fr)}}

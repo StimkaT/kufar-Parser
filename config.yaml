@@ -1,0 +1,6 @@
+interval_seconds: 180
+request_timeout_seconds: 20
+page_size: 30
+silent_init: true
+stop_words: []
+queries: []

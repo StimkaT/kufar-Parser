@@ -1,0 +1,2373 @@
+[
+  [
+    "Makita",
+    "HR2470",
+    "Перфоратор",
+    {
+      "мощность": "780 Вт",
+      "патрон": "SDS-plus",
+      "вес": "2,9 кг"
+    },
+    "https://www.makita.co.za/HR2470-HR2470T.pdf#page=1"
+  ],
+  [
+    "Makita",
+    "6271D",
+    "Шуруповёрт",
+    {
+      "напряжение": "12 В"
+    },
+    "https://www.makita.ca/data/upload/owners_manuals/6261D%2C%206271D%2C%206281D%2C%206381D%2C%206391D%20-%20ENG%2C%20FR%20%26%20SP_owner_English.pdf#page=2"
+  ],
+  [
+    "STIHL",
+    "MS 361",
+    "Цепная пила",
+    {
+      "мощность": "3,4 кВт",
+      "объём двигателя": "59 см³"
+    },
+    "https://ssc.stihl.com/tsa/techdoc-documents/DVS_STIHL%2FZBA%2FZBA%2F0458-212-8721-A_ZBA_01_00.pdf#page=96"
+  ],
+  [
+    "STIHL",
+    "MS 182",
+    "Цепная пила",
+    {
+      "мощность": "1,6 кВт",
+      "объём двигателя": "35,8 см³"
+    },
+    "https://ssc.stihl.com/tsa/techdoc-documents/DVS_STIHL%2FZBA%2FZBA%2F0458-221-0121-C_ZBA_01_01.pdf#page=29"
+  ],
+  [
+    "Bosch",
+    "GBH 4-32 DFR",
+    "Перфоратор",
+    {
+      "мощность": "900 Вт",
+      "энергия удара": "4,2 Дж",
+      "патрон": "SDS-plus"
+    },
+    "https://www.bosch-professional.com/gb/en/products/gbh-4-32-dfr-0611332161"
+  ],
+  [
+    "Philips",
+    "HD8829/09",
+    "Кофемашина",
+    {
+      "объём бака": "1,8 л"
+    },
+    "https://www.documents.philips.com/assets/20210501/182c7e24a8af4362a668ad1b017577c5.pdf#page=3"
+  ],
+  [
+    "STIHL",
+    "MS 180",
+    "Цепная пила",
+    {
+      "мощность": "1,5 кВт",
+      "объём двигателя": "31,8 см³"
+    },
+    "https://ssc.stihl.com/tsa/techdoc-documents/DVS_STIHL/ZBA/ZBA/0458-207-8321-C_ZBA_03_01.pdf#page=36"
+  ],
+  [
+    "STIHL",
+    "MS 250",
+    "Цепная пила",
+    {
+      "мощность": "2,3 кВт",
+      "объём двигателя": "45,4 см³"
+    },
+    "https://ssc.stihl.com/tsa/techdoc-documents/DVS_STIHL%2FZBA%2FZBA%2F0458-208-0121-A_ZBA_20_02.pdf#page=52"
+  ],
+  [
+    "STIHL",
+    "FS 250",
+    "Техника для покоса",
+    {
+      "мощность": "1,6 кВт"
+    },
+    "https://ssc.stihl.com/tsa/techdoc-documents/DVS_STIHL%2FZBA%2FZBA%2F0458-250-0121-F_ZBA_06_01.pdf#page=41"
+  ],
+  [
+    "STIHL",
+    "FS 55",
+    "Техника для покоса",
+    {
+      "мощность": "0,75 кВт"
+    },
+    "https://ssc.stihl.com/tsa/techdoc-documents/DVS_STIHL%2FZBA%2FZBA%2F0458-233-0121-E_ZBA_01_01.pdf#page=38"
+  ],
+  [
+    "Bosch",
+    "GBH 2-26 DFR",
+    "Перфоратор",
+    {
+      "мощность": "800 Вт",
+      "энергия удара": "2,7 Дж",
+      "патрон": "SDS-plus"
+    },
+    "https://www.bosch-professional.com/sa/en/products/gbh-2-26-dfr-06112547P0"
+  ],
+  [
+    "Bosch",
+    "GBH 2-26 DRE",
+    "Перфоратор",
+    {
+      "мощность": "800 Вт",
+      "энергия удара": "2,7 Дж",
+      "патрон": "SDS-plus"
+    },
+    "https://www.bosch-professional.com/middle-east/en/products/gbh-2-26-dre-06112537P0"
+  ],
+  [
+    "Bosch",
+    "GBH 2-28",
+    "Перфоратор",
+    {
+      "мощность": "880 Вт",
+      "энергия удара": "3,2 Дж",
+      "патрон": "SDS-plus"
+    },
+    "https://www.bosch-professional.com/middle-east/en/products/gbh-2-28-0611267561"
+  ],
+  [
+    "Bosch",
+    "GBH 240 F",
+    "Перфоратор",
+    {
+      "мощность": "790 Вт"
+    },
+    "https://www.bosch-professional.com/binary/manualsmedia/o357726v21_160992A3SE_202103.pdf#page=14"
+  ],
+  [
+    "Makita",
+    "GA5030",
+    "Электроинструмент",
+    {
+      "диаметр": "125 мм",
+      "обороты": "11000 об/мин"
+    },
+    "https://www.makita.ae/makita_cpanel/attachments/user_manuals/GA4030.pdf#page=2"
+  ],
+  [
+    "Makita",
+    "GA9020S",
+    "Электроинструмент",
+    {
+      "диаметр": "230 мм",
+      "обороты": "6600 об/мин"
+    },
+    "https://www.makita.ae/makita_cpanel/attachments/user_manuals/GA9020S.pdf#page=2"
+  ],
+  [
+    "Makita",
+    "GA5030R",
+    "Электроинструмент",
+    {
+      "диаметр": "125 мм"
+    },
+    "https://www.makita.ae/makita_cpanel/attachments/parts_drawing/GA5030R.pdf#page=1"
+  ],
+  [
+    "Hilti",
+    "AG 125-13S",
+    "Электроинструмент",
+    {
+      "диаметр": "125 мм",
+      "мощность": "1300 Вт"
+    },
+    "https://www.hilti.com/media-canonical/PUB_5458690_000_APC_RAW#page=17"
+  ],
+  [
+    "Bosch",
+    "POF 1400 ACE",
+    "Электроинструмент",
+    {
+      "мощность": "1400 Вт",
+      "обороты": "11000–28000 об/мин"
+    },
+    "https://www.bosch-diy.com/storage/diy/zip-manuals/pof-1400-ace-100014149-zip-431754/en-GB/2348272139.html"
+  ],
+  [
+    "Bosch",
+    "GWS 12V-76",
+    "Электроинструмент",
+    {
+      "напряжение": "12 В",
+      "диаметр": "76 мм",
+      "обороты": "19500 об/мин"
+    },
+    "https://www.bosch-professional.com/gb/en/products/gws-12v-76-06019F2000"
+  ],
+  [
+    "Bosch",
+    "GLL 3-80",
+    "Лазерный нивелир",
+    {
+      "линии": "3 × 360°",
+      "цвет луча": "красный",
+      "дальность": "30 м без приёмника"
+    },
+    "https://www.bosch-professional.com/gb/en/products/gll-3-80-0601063S00"
+  ],
+  [
+    "Hilti",
+    "PM 30-MG",
+    "Лазерный нивелир",
+    {
+      "линии": "3 × 360°",
+      "цвет луча": "зелёный"
+    },
+    "https://www.hilti.com/c/CLS_MEA_TOOL_INSERT_7127/CLS_MEA_LASER_LAYOUT_TOOLS_7127/r10101743?activeTab=preconfigured-kits-tabs&itemCode=2227742"
+  ],
+  [
+    "Philips",
+    "EP1220/00",
+    "Кофемашина",
+    {
+      "объём бака": "1,8 л",
+      "давление": "15 бар"
+    },
+    "https://www.documents.philips.com/assets/20221027/a0dc6fd4598243f0a594af3b00aa754b.pdf#page=3"
+  ],
+  [
+    "Makita",
+    "DF330D",
+    "Шуруповёрт",
+    {
+      "напряжение": "10,8 В"
+    },
+    "https://www.makita.ca/index2new.php?event=tool&id=738"
+  ],
+  [
+    "Makita",
+    "TD0101",
+    "Шуруповёрт",
+    {
+      "момент": "100 Н·м"
+    },
+    "https://makita.ae/product/impact-driver-td0101/"
+  ],
+  [
+    "Bosch",
+    "GSR 120-LI",
+    "Шуруповёрт",
+    {
+      "момент": "14/30 Н·м",
+      "скорости": "2"
+    },
+    "https://www.bosch-professional.com/qa/en/products/gsr-120-li-06019G8000"
+  ],
+  [
+    "Bosch",
+    "GSR 18V-50",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В",
+      "момент": "28/50 Н·м",
+      "скорости": "2"
+    },
+    "https://www.bosch-professional.com/middle-east/en/products/gsr-18v-50-06019H5006"
+  ],
+  [
+    "Bosch",
+    "GSR 180-LI",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://www.bosch-professional.com/binary/manualsmedia/o409847v21_160992A8JS_202302.pdf#page=8"
+  ],
+  [
+    "STIHL",
+    "MS 260",
+    "Цепная пила",
+    {
+      "объём двигателя": "50,2 см³",
+      "мощность": "2,6 кВт"
+    },
+    "https://ssc.stihl.com/tsa/techdoc-documents/DVS_STIHL%2FZBA%2FZBA%2F0458-172-0121-A_ZBA_03_01.pdf#page=42"
+  ],
+  [
+    "STIHL",
+    "MS 230",
+    "Цепная пила",
+    {
+      "объём двигателя": "40,2 см³",
+      "мощность": "2 кВт"
+    },
+    "https://ssc.stihl.com/tsa/techdoc-documents/DVS_STIHL/ZBA/ZBA/0458-208-0121-C_ZBA_04_01.pdf#page=42"
+  ],
+  [
+    "STIHL",
+    "MS 660",
+    "Цепная пила",
+    {
+      "объём двигателя": "91,6 см³",
+      "мощность": "5,2 кВт"
+    },
+    "https://static.stihl.com/api/BaOnline/Download/ZBA0458-178-0121-B%20%20%20%20%20%20%20%20%20%2016ZBA/0458-178-0121-B_ZBA_16_02.pdf#page=47"
+  ],
+  [
+    "STIHL",
+    "MS 270",
+    "Цепная пила",
+    {
+      "объём двигателя": "50 см³",
+      "мощность": "2,6 кВт"
+    },
+    "https://static.stihl.com/baonline/01_146.pdf#page=45"
+  ],
+  [
+    "STIHL",
+    "MS 162",
+    "Цепная пила",
+    {
+      "объём двигателя": "30,1 см³"
+    },
+    "https://ssc.stihl.com/tsa/techdoc-documents/DVS_STIHL%2FZBA%2FZBA%2F0458-200-0121-B_ZBA_05_01.pdf#page=28"
+  ],
+  [
+    "STIHL",
+    "MS 172",
+    "Цепная пила",
+    {
+      "объём двигателя": "31,8 см³",
+      "мощность": "1,4 кВт"
+    },
+    "https://ssc.stihl.com/tsa/techdoc-documents/DVS_STIHL%2FZBA%2FZBA%2F0458-200-8321-A_ZBA_05_01.pdf#page=28"
+  ],
+  [
+    "STIHL",
+    "MS 212",
+    "Цепная пила",
+    {
+      "объём двигателя": "38,6 см³",
+      "мощность": "1,8 кВт"
+    },
+    "https://ssc.stihl.com/tsa/techdoc-documents/DVS_STIHL%2FZBA%2FZBA%2F0458-221-0121-C_ZBA_01_01.pdf#page=29"
+  ],
+  [
+    "STIHL",
+    "MS 881",
+    "Цепная пила",
+    {
+      "объём двигателя": "121,6 см³",
+      "мощность": "6,4 кВт"
+    },
+    "https://static.stihl.com/api/BaOnline/Download/ZBA0458-890-0121-A%20%20%20%20%20%20%20%20%20%2001ZBA/0458-890-0121-A_ZBA_01_02.pdf#page=44"
+  ],
+  [
+    "STIHL",
+    "MS 362",
+    "Цепная пила",
+    {
+      "объём двигателя": "59 см³",
+      "мощность": "3,5 кВт"
+    },
+    "https://ssc.stihl.com/tsa/techdoc-documents/DVS_STIHL%2FZBA%2FZBA%2F0458-553-0121-B_ZBA_02_01.pdf#page=47"
+  ],
+  [
+    "STIHL",
+    "MS 170",
+    "Цепная пила",
+    {
+      "объём двигателя": "30,1 см³"
+    },
+    "https://ssc.stihl.com/tsa/techdoc-documents/DVS_STIHL%2FZBA%2FZBA%2F0458-207-0121-A_ZBA_01_00.pdf#page=41"
+  ],
+  [
+    "STIHL",
+    "MS 462",
+    "Цепная пила",
+    {
+      "объём двигателя": "72,2 см³",
+      "мощность": "4,4 кВт"
+    },
+    "https://static.stihl.com/api/BaOnline/Download/ZBA0458-786-0121-A%20%20%20%20%20%20%20%20%20%2005ZBA/0458-786-0121-A_ZBA_05_02.pdf#page=44"
+  ],
+  [
+    "STIHL",
+    "FS 120",
+    "Техника для покоса",
+    {
+      "мощность": "1,3 кВт"
+    },
+    "https://ssc.stihl.com/tsa/techdoc-documents/DVS_STIHL/ZBA/ZBA/0458-250-0121-F_ZBA_06_01.pdf#page=40"
+  ],
+  [
+    "STIHL",
+    "FS 450",
+    "Техника для покоса",
+    {
+      "мощность": "2,1 кВт"
+    },
+    "https://ssc.stihl.com/tsa/techdoc-documents/DVS_STIHL%2FZBA%2FZBA%2F0458-255-0121-B_ZBA_12_02.pdf#page=40"
+  ],
+  [
+    "STIHL",
+    "FS 130",
+    "Техника для покоса",
+    {
+      "мощность": "1,4 кВт"
+    },
+    "https://static.stihl.com/api/BaOnline/Download/ZBA0458-258-9121-D%20%20%20%20%20%20%20%20%20%2001ZBA/0458-258-9121-D_ZBA_01_01.pdf#page=167"
+  ],
+  [
+    "STIHL",
+    "FS 400",
+    "Техника для покоса",
+    {
+      "мощность": "1,9 кВт"
+    },
+    "https://ssc.stihl.com/tsa/techdoc-documents/DVS_STIHL%2FZBA%2FZBA%2F0458-255-0121-B_ZBA_12_02.pdf#page=40"
+  ],
+  [
+    "Philips",
+    "EP3347/90",
+    "Кофемашина",
+    {
+      "объём бака": "1,8 л",
+      "давление": "15 бар"
+    },
+    "https://www.documents.philips.com/assets/20230718/6b59837063b74c398b97b0430104ceba.pdf#page=2"
+  ],
+  [
+    "Philips",
+    "EP3246/70",
+    "Кофемашина",
+    {
+      "объём бака": "1,8 л",
+      "давление": "15 бар"
+    },
+    "https://www.documents.philips.com/assets/20210529/34ab8bec9b8f42fe97c5ad37000251aa.pdf#page=3"
+  ],
+  [
+    "Philips",
+    "HD8825/09",
+    "Кофемашина",
+    {
+      "объём бака": "1,8 л"
+    },
+    "https://www.documents.philips.com/assets/20220108/592d3aaaab1c4f8ab91eae1700ce96b0.pdf#page=3"
+  ],
+  [
+    "Philips",
+    "EP5447/90",
+    "Кофемашина",
+    {
+      "объём бака": "1,8 л",
+      "давление": "15 бар"
+    },
+    "https://www.documents.philips.com/assets/20210528/e91c0f121cbd4b2fb851ad36017793d3.pdf#page=3"
+  ],
+  [
+    "Philips",
+    "EP2236/40",
+    "Кофемашина",
+    {
+      "объём бака": "1,8 л"
+    },
+    "https://www.documents.philips.com/assets/20220124/14b6abd90db24b3bb551ae27010b614a.pdf#page=3"
+  ],
+  [
+    "Philips",
+    "EP5443/70",
+    "Кофемашина",
+    {
+      "объём бака": "1,8 л",
+      "давление": "15 бар"
+    },
+    "https://www.documents.philips.com/assets/20230204/acc2d66e5151415b81c8af9f01466369.pdf#page=3"
+  ],
+  [
+    "Philips",
+    "EP3326/90",
+    "Кофемашина",
+    {
+      "объём бака": "1,8 л",
+      "давление": "15 бар"
+    },
+    "https://www.documents.philips.com/assets/20231011/1a84983f11b2490f9507b0980104a039.pdf#page=3"
+  ],
+  [
+    "Philips",
+    "EP2231/40",
+    "Кофемашина",
+    {
+      "объём бака": "1,8 л",
+      "давление": "15 бар"
+    },
+    "https://www.documents.philips.com/assets/20210528/6b5e3ce5384a4b30a3f2ad3600eb1454.pdf#page=3"
+  ],
+  [
+    "DeWalt",
+    "DCD791",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://www.dewalt.co.uk/en-gb/product/dcd791d2-gb/18v-xr-brushless-drill-driver-2-2ah-batteries"
+  ],
+  [
+    "DeWalt",
+    "DCD800",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://www.dewalt.co.uk/en-gb/product/dcd800h2t-gb/18v-xr-brushless-drill-driver-2-5ah-powerstack-batteries"
+  ],
+  [
+    "DeWalt",
+    "DCD1007",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://www.dewalt.co.uk/en-gb/product/dcd1007nt-xj/18v-xr-premium-brushless-hammer-drill-driver-tool-only"
+  ],
+  [
+    "DeWalt",
+    "DCD805",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://www.dewalt.co.uk/en-gb/product/dcd805n-xj/18v-xr-brushless-hammer-drill-driver-tool-only"
+  ],
+  [
+    "DeWalt",
+    "DCD777",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://service.dewalt.co.uk/i/DEWALT/GLOBALBOM/GB/DCD778M2T/2/Instruction_Manual/EN/NA485253_DCD777_DCD778_T2_GB_XE.pdf#page=7"
+  ],
+  [
+    "DeWalt",
+    "DCD771",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://service.dewalt.co.uk/i/DEWALT/GLOBALBOM/QW/DCD776/10/Instruction_Manual/EN/DCD734-DCD771-DCD776-TYPE1-10_B5.pdf#page=10"
+  ],
+  [
+    "DeWalt",
+    "DCG408",
+    "Электроинструмент",
+    {
+      "напряжение": "18 В",
+      "диаметр": "125 мм"
+    },
+    "https://www.dewalt.co.uk/en-gb/product/dcg408n-xj/18v-xr-brushless-125mm-paddle-switch-angle-grinder-tool-only"
+  ],
+  [
+    "DeWalt",
+    "DCS573",
+    "Электроинструмент",
+    {
+      "напряжение": "18 В",
+      "диаметр": "190 мм"
+    },
+    "https://www.dewalt.co.uk/en-gb/product/dcs573nt-xj/18v-xr-brushless-190-mm-circular-saw-tool-only"
+  ],
+  [
+    "DeWalt",
+    "DCS369",
+    "Электроинструмент",
+    {
+      "напряжение": "18 В"
+    },
+    "https://www.dewalt.co.uk/en-gb/product/dcs369n-xj/18v-xr-brushless-compact-reciprocating-saw-tool-only"
+  ],
+  [
+    "DeWalt",
+    "DCF850",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://www.dewalt.co.uk/en-gb/product/dcf850e2t-gb/18v-xr-brushless-compact-impact-driver-2-17ah-powerstack-batteries"
+  ],
+  [
+    "DeWalt",
+    "DCF860",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://www.dewalt.co.uk/en-gb/product/dcf860e2t-gb/18v-xr-brushless-premium-impact-driver-2-17ah-powerstack-batteries"
+  ],
+  [
+    "DeWalt",
+    "DCF887",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://www.dewalt.co.uk/en-gb/product/dcf887n-xj/18v-xr-brushless-impact-driver-tool-only"
+  ],
+  [
+    "DeWalt",
+    "DCS572",
+    "Электроинструмент",
+    {
+      "напряжение": "18 В",
+      "диаметр": "184 мм"
+    },
+    "https://www.dewalt.co.uk/en-gb/product/dcs572n-xj/18v-xr-brushless-184-mm-rail-compatible-circular-saw-tool-only"
+  ],
+  [
+    "DeWalt",
+    "DCS565",
+    "Электроинструмент",
+    {
+      "напряжение": "18 В",
+      "диаметр": "165 мм"
+    },
+    "https://www.dewalt.co.uk/en-gb/product/dcs565nt-xj/18v-xr-brushless-165-mm-circular-saw-tool-only"
+  ],
+  [
+    "Bosch",
+    "GWS 9-125",
+    "Электроинструмент",
+    {
+      "мощность": "900 Вт"
+    },
+    "https://www.bosch-professional.com/middle-east/en/products/gws-9-125-06013960K7"
+  ],
+  [
+    "Bosch",
+    "GWS 1400",
+    "Электроинструмент",
+    {
+      "мощность": "1400 Вт"
+    },
+    "https://www.bosch-professional.com/middle-east/en/products/gws-1400-125-mm-06018248P0"
+  ],
+  [
+    "Bosch",
+    "GWS 2200",
+    "Электроинструмент",
+    {
+      "мощность": "2200 Вт"
+    },
+    "https://www.bosch-professional.com/gh/en/products/gws-2200-230-mm-06018C1100"
+  ],
+  [
+    "Bosch",
+    "GNF 65 A",
+    "Штроборез",
+    {
+      "мощность": "2400 Вт"
+    },
+    "https://www.bosch-professional.com/middle-east/en/products/gnf-65-a-0601368703"
+  ],
+  [
+    "Bosch",
+    "GTR 550",
+    "Электроинструмент",
+    {
+      "мощность": "550 Вт"
+    },
+    "https://www.bosch-professional.com/eg/en/products/gtr-550-06017D40K0"
+  ],
+  [
+    "Bosch",
+    "GEX 40-150",
+    "Электроинструмент",
+    {
+      "мощность": "400 Вт"
+    },
+    "https://www.bosch-professional.com/gb/en/products/gex-40-150-060137B270"
+  ],
+  [
+    "Bosch",
+    "GSB 16 RE",
+    "Электроинструмент",
+    {
+      "мощность": "750 Вт"
+    },
+    "https://www.bosch-professional.com/gb/en/products/gsb-16-re-060114E570"
+  ],
+  [
+    "Bosch",
+    "GBH 220",
+    "Перфоратор",
+    {
+      "мощность": "720 Вт",
+      "энергия удара": "2 Дж"
+    },
+    "https://www.bosch-professional.com/gb/en/products/gbh-220-06112A6061"
+  ],
+  [
+    "Bosch",
+    "GBH 2-23 REA",
+    "Перфоратор",
+    {
+      "мощность": "710 Вт"
+    },
+    "https://www.bosch-professional.com/hu/hu/products/gbh-2-23-rea-0611250500"
+  ],
+  [
+    "Bosch",
+    "PST 650",
+    "Электроинструмент",
+    {
+      "мощность": "500 Вт"
+    },
+    "https://www.bosch-diy.com/gb/en/p/pst-650-06033a0770"
+  ],
+  [
+    "Bosch",
+    "PKS 55",
+    "Электроинструмент",
+    {
+      "мощность": "1200 Вт"
+    },
+    "https://www.bosch-diy.com/gb/en/p/pks-55-0603500070"
+  ],
+  [
+    "Bosch",
+    "GSR 12V-15",
+    "Шуруповёрт",
+    {
+      "напряжение": "12 В"
+    },
+    "https://www.bosch-professional.com/middle-east/en/products/gsr-12v-15-0601868101"
+  ],
+  [
+    "Bosch",
+    "GSR 185-LI",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://www.bosch-professional.com/middle-east/en/products/gsr-185-li-06019K3003"
+  ],
+  [
+    "Bosch",
+    "GSR 12V-30",
+    "Шуруповёрт",
+    {
+      "напряжение": "12 В"
+    },
+    "https://www.bosch-professional.com/middle-east/en/products/gsr-12v-30-06019G90L0"
+  ],
+  [
+    "Bosch",
+    "GSB 18V-50",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://www.bosch-professional.com/ge/en/products/gsb-18v-50-06019H5100"
+  ],
+  [
+    "Bosch",
+    "GSR 12V-35",
+    "Шуруповёрт",
+    {
+      "напряжение": "12 В"
+    },
+    "https://www.bosch-professional.com/gb/en/products/gsr-12v-35-06019H8001"
+  ],
+  [
+    "Bosch",
+    "GSR 18V-28",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://www.bosch-professional.com/gb/en/products/gsr-18v-28-06019H4100"
+  ],
+  [
+    "Bosch",
+    "GKS 18V-68",
+    "Электроинструмент",
+    {
+      "напряжение": "18 В"
+    },
+    "https://www.bosch-professional.com/gb/en/products/gks-18v-68-06016C9001"
+  ],
+  [
+    "Bosch",
+    "GWS 18V-11 S",
+    "Электроинструмент",
+    {
+      "напряжение": "18 В"
+    },
+    "https://www.bosch-professional.com/gb/en/products/gws-18v-11-s-06019N4000"
+  ],
+  [
+    "Bosch",
+    "POF 1200 AE",
+    "Электроинструмент",
+    {
+      "мощность": "1200 Вт",
+      "обороты": "11000–28000 об/мин"
+    },
+    "https://www.bosch-diy.com/storage/diy/zip-manuals/pof-1400-ace-100014149-zip-431754/en-GB/2348272139.html"
+  ],
+  [
+    "Makita",
+    "5704R",
+    "Электроинструмент",
+    {
+      "диаметр": "190 мм"
+    },
+    "https://makita.ae/makita_cpanel/attachments/parts_drawing/5704R.pdf#page=1"
+  ],
+  [
+    "Makita",
+    "LS1040",
+    "Электроинструмент",
+    {
+      "мощность": "1650 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2020/02/LS1040_view.pdf#page=1"
+  ],
+  [
+    "Makita",
+    "9565CVR",
+    "Электроинструмент",
+    {
+      "диаметр": "125 мм"
+    },
+    "https://makita.in/wp-content/uploads/2020/01/9565CR-Manual.pdf#page=2"
+  ],
+  [
+    "Makita",
+    "9910",
+    "Электроинструмент",
+    {
+      "мощность": "650 Вт"
+    },
+    "https://makita.ae/product/belt-sander-9910/?download_product_pdf=true#page=1"
+  ],
+  [
+    "Makita",
+    "BO5041",
+    "Электроинструмент",
+    {
+      "мощность": "300 Вт"
+    },
+    "https://makita.ae/product/random-orbit-sander-bo5041/?download_product_pdf=true#page=1"
+  ],
+  [
+    "Makita",
+    "4329",
+    "Электроинструмент",
+    {
+      "мощность": "450 Вт"
+    },
+    "https://makita.ae/product/jigsaw-4329/?download_product_pdf=true#page=1"
+  ],
+  [
+    "Makita",
+    "BO5030",
+    "Электроинструмент",
+    {
+      "мощность": "300 Вт",
+      "диаметр": "125 мм"
+    },
+    "https://makita.in/wp-content/uploads/2026/02/BO5030_Leaflet_IN.pdf#page=1"
+  ],
+  [
+    "Makita",
+    "9404",
+    "Электроинструмент",
+    {
+      "мощность": "1010 Вт"
+    },
+    "https://makita.ae/product/belt-sander-9404/?download_product_pdf=true#page=1"
+  ],
+  [
+    "Makita",
+    "HP1631",
+    "Электроинструмент",
+    {
+      "мощность": "710 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2020/01/hp1631_30_view.pdf#page=2"
+  ],
+  [
+    "Makita",
+    "6413",
+    "Электроинструмент",
+    {
+      "мощность": "450 Вт"
+    },
+    "https://makita.ae/product/drill-6413/"
+  ],
+  [
+    "Makita",
+    "GA9050",
+    "Электроинструмент",
+    {
+      "мощность": "2000 Вт",
+      "диаметр": "230 мм"
+    },
+    "https://www.makita.co.za/product/ga9050-angle-grinder/"
+  ],
+  [
+    "Makita",
+    "RT0700C",
+    "Электроинструмент",
+    {
+      "мощность": "710 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2020/02/RT0700C_view.pdf#page=1"
+  ],
+  [
+    "Makita",
+    "9558HNR",
+    "Электроинструмент",
+    {
+      "мощность": "840 Вт",
+      "диаметр": "125 мм"
+    },
+    "https://www.makita.co.nz/products/model/9558HNR"
+  ],
+  [
+    "Husqvarna",
+    "353",
+    "Цепная пила",
+    {
+      "объём двигателя": "51,7 см³",
+      "мощность": "2,4 кВт"
+    },
+    "https://www.husqvarna.com/hbd/tdrdownload/v2/pub000091896/doc000223569/OM/lYw9W7WDIQH8lqiSeMCEqqTPEl4?httproute=True#page=35"
+  ],
+  [
+    "Husqvarna",
+    "440",
+    "Цепная пила",
+    {
+      "объём двигателя": "40,9 см³",
+      "мощность": "1,8 кВт"
+    },
+    "https://www-static-nw.husqvarna.com/hbd/tdrdownload/v2/pub000092694/doc000229256/OM/Ffy9PUhuDjjfVr2vdMMseTrERZI?httproute=True#page=33"
+  ],
+  [
+    "Husqvarna",
+    "445",
+    "Цепная пила",
+    {
+      "объём двигателя": "45,7 см³"
+    },
+    "https://www-static-nw.husqvarna.com/hbd/tdrdownload/v2/pub000046070/doc000082662/OM/0-6BMg-5syPeoLGotXPpdJEXr38#page=31"
+  ],
+  [
+    "Husqvarna",
+    "545",
+    "Цепная пила",
+    {
+      "объём двигателя": "50,1 см³"
+    },
+    "https://www-static-nw.husqvarna.com/hbd/tdrdownload/v2/pub000073520/doc000125582/OM/aVcVCibJYq_O65bDyo3seer_1Bk?httproute=True#page=39"
+  ],
+  [
+    "Husqvarna",
+    "130",
+    "Цепная пила",
+    {
+      "объём двигателя": "38,2 см³"
+    },
+    "https://www.husqvarna.com/us/chainsaws/130/"
+  ],
+  [
+    "Husqvarna",
+    "236",
+    "Цепная пила",
+    {
+      "объём двигателя": "38,2 см³",
+      "мощность": "1,4 кВт"
+    },
+    "https://www.husqvarna.com/uk/support/chainsaws/236/"
+  ],
+  [
+    "Husqvarna",
+    "129R",
+    "Техника для покоса",
+    {
+      "мощность": "0,85 кВт"
+    },
+    "https://www-static-nw.husqvarna.com/hbd/tdrdownload/v2/pub000096713/doc000246571/OM/_J1vR2Q4SaqQj7yjtewDcfgKNjU?httproute=True#page=14"
+  ],
+  [
+    "Husqvarna",
+    "131R",
+    "Техника для покоса",
+    {
+      "мощность": "0,9 кВт"
+    },
+    "https://www.husqvarna.com/my/brushcutters/131r/"
+  ],
+  [
+    "Husqvarna",
+    "535RXT",
+    "Техника для покоса",
+    {
+      "мощность": "1,4 кВт"
+    },
+    "https://www-static-nw.husqvarna.com/hbd/tdrdownload/v2/pub000091932/doc000223709/OM/LThNN7HUuxUIPmEdA3VqAw-kBRs?httproute=True#page=28"
+  ],
+  [
+    "Hilti",
+    "TE 7-C",
+    "Перфоратор",
+    {
+      "мощность": "720 Вт",
+      "энергия удара": "2,6 Дж"
+    },
+    "https://www.hilti.com/medias/sys_master/hfc/hfd/9165443301406.pdf?mime=application%252Fpdf&realname=2.Drilling+%2526+Demolition+chapter_3w.pdf#page=11"
+  ],
+  [
+    "Hilti",
+    "TE 60-AVR",
+    "Перфоратор",
+    {
+      "мощность": "1350 Вт",
+      "энергия удара": "7,8 Дж"
+    },
+    "https://www.hilti.com/media-canonical/PUB_5277962_000_APC_RAW#page=14"
+  ],
+  [
+    "Hilti",
+    "TE 6-A22",
+    "Перфоратор",
+    {
+      "энергия удара": "2,5 Дж"
+    },
+    "https://www.hilti.com/medias/sys_master/documents/h4d/h51/10019351855134/Operating-Instruction-TE-6-A22-04-Operating-Instruction-PUB-5329707-000.pdf#page=15"
+  ],
+  [
+    "Hilti",
+    "TE 4-A22",
+    "Перфоратор",
+    {
+      "энергия удара": "2 Дж"
+    },
+    "https://www.hilti.com/media-canonical/PUB_5070968_000_APC_RAW#page=8"
+  ],
+  [
+    "Hilti",
+    "TE 50",
+    "Перфоратор",
+    {
+      "энергия удара": "5,2 Дж"
+    },
+    "https://www.hilti.com/media-canonical/PUB_5070997_000_APC_RAW#page=13"
+  ],
+  [
+    "Hilti",
+    "AG 125-19SE",
+    "Электроинструмент",
+    {
+      "диаметр": "125 мм"
+    },
+    "https://www.hilti.com/medias/sys_master/documents/hea/h1c/10019239133214/Operating-Instruction-AG-125-19SE-04-EN-Operating-Instruction-PUB-5300537-000.pdf#page=15"
+  ],
+  [
+    "Hilti",
+    "SD 5000-A22",
+    "Шуруповёрт",
+    {
+      "напряжение": "21,6 В"
+    },
+    "https://www.hilti.com/medias/sys_master/documents/h64/hee/10016480329758/Operating-Instruction-SD-5000-A22-01-EN-Operating-Instruction-PUB-5070562-000.pdf#page=10"
+  ],
+  [
+    "STIHL",
+    "MS 271",
+    "Цепная пила",
+    {
+      "объём двигателя": "50,2 см³",
+      "мощность": "2,6 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=49"
+  ],
+  [
+    "STIHL",
+    "MS 291",
+    "Цепная пила",
+    {
+      "объём двигателя": "55,5 см³",
+      "мощность": "2,8 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=49"
+  ],
+  [
+    "STIHL",
+    "MS 391",
+    "Цепная пила",
+    {
+      "объём двигателя": "64,1 см³",
+      "мощность": "3,3 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=49"
+  ],
+  [
+    "STIHL",
+    "MS 201 C-M",
+    "Цепная пила",
+    {
+      "объём двигателя": "35,2 см³",
+      "мощность": "1,8 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=49"
+  ],
+  [
+    "STIHL",
+    "MS 241 C-M",
+    "Цепная пила",
+    {
+      "объём двигателя": "42,6 см³",
+      "мощность": "2,3 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=49"
+  ],
+  [
+    "STIHL",
+    "MS 261 C-M",
+    "Цепная пила",
+    {
+      "объём двигателя": "50,2 см³",
+      "мощность": "3,0 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=49"
+  ],
+  [
+    "STIHL",
+    "MS 400 C-M",
+    "Цепная пила",
+    {
+      "объём двигателя": "66,8 см³",
+      "мощность": "4,0 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=49"
+  ],
+  [
+    "STIHL",
+    "MS 661 C-M",
+    "Цепная пила",
+    {
+      "объём двигателя": "91,1 см³",
+      "мощность": "5,4 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=49"
+  ],
+  [
+    "STIHL",
+    "MS 151 TC-E",
+    "Цепная пила",
+    {
+      "объём двигателя": "23,6 см³",
+      "мощность": "1,1 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=50"
+  ],
+  [
+    "STIHL",
+    "MS 194 T",
+    "Цепная пила",
+    {
+      "объём двигателя": "31,8 см³",
+      "мощность": "1,4 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=50"
+  ],
+  [
+    "STIHL",
+    "MS 201 TC-M",
+    "Цепная пила",
+    {
+      "объём двигателя": "35,2 см³",
+      "мощность": "1,8 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=50"
+  ],
+  [
+    "STIHL",
+    "FS 40",
+    "Техника для покоса",
+    {
+      "мощность": "0,7 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=126"
+  ],
+  [
+    "STIHL",
+    "FS 50 C-E",
+    "Техника для покоса",
+    {
+      "мощность": "0,8 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=126"
+  ],
+  [
+    "STIHL",
+    "FS 56 RC-E",
+    "Техника для покоса",
+    {
+      "мощность": "0,8 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=126"
+  ],
+  [
+    "STIHL",
+    "FS 56 C-E",
+    "Техника для покоса",
+    {
+      "мощность": "0,8 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=126"
+  ],
+  [
+    "STIHL",
+    "FS 70 RC-E",
+    "Техника для покоса",
+    {
+      "мощность": "0,9 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=126"
+  ],
+  [
+    "STIHL",
+    "FS 70 C-E",
+    "Техника для покоса",
+    {
+      "мощность": "0,9 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=126"
+  ],
+  [
+    "STIHL",
+    "FS 94 RC-E",
+    "Техника для покоса",
+    {
+      "мощность": "0,9 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=126"
+  ],
+  [
+    "STIHL",
+    "FS 94 C-E",
+    "Техника для покоса",
+    {
+      "мощность": "0,9 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=126"
+  ],
+  [
+    "STIHL",
+    "FS 131",
+    "Техника для покоса",
+    {
+      "мощность": "1,4 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=126"
+  ],
+  [
+    "STIHL",
+    "FS 361 C-EM",
+    "Техника для покоса",
+    {
+      "мощность": "1,7 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=126"
+  ],
+  [
+    "STIHL",
+    "FS 411 C-EM",
+    "Техника для покоса",
+    {
+      "мощность": "2,0 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=126"
+  ],
+  [
+    "STIHL",
+    "FS 461 C-EM",
+    "Техника для покоса",
+    {
+      "мощность": "2,2 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=126"
+  ],
+  [
+    "STIHL",
+    "FS 491 C-EM",
+    "Техника для покоса",
+    {
+      "мощность": "2,4 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=126"
+  ],
+  [
+    "STIHL",
+    "FS 561 C-EM",
+    "Техника для покоса",
+    {
+      "мощность": "2,8 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=126"
+  ],
+  [
+    "STIHL",
+    "FR 131 T",
+    "Техника для покоса",
+    {
+      "мощность": "1,4 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=127"
+  ],
+  [
+    "STIHL",
+    "FR 460 TC-EFM",
+    "Техника для покоса",
+    {
+      "мощность": "2,2 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=127"
+  ],
+  [
+    "STIHL",
+    "FS 38",
+    "Техника для покоса",
+    {
+      "мощность": "0,65 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=126"
+  ],
+  [
+    "STIHL",
+    "FS 91",
+    "Техника для покоса",
+    {
+      "мощность": "0,95 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=126"
+  ],
+  [
+    "STIHL",
+    "FS 111",
+    "Техника для покоса",
+    {
+      "мощность": "1,05 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=126"
+  ],
+  [
+    "STIHL",
+    "MS 211",
+    "Цепная пила",
+    {
+      "мощность": "1,7 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=48"
+  ],
+  [
+    "STIHL",
+    "MS 231",
+    "Цепная пила",
+    {
+      "мощность": "2 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=48"
+  ],
+  [
+    "STIHL",
+    "MS 251",
+    "Цепная пила",
+    {
+      "мощность": "2,2 кВт"
+    },
+    "https://www.stihl.co.uk/content/dam/stihl/vu/gb/en/download-files/pdf-files/STIHL_GB_Product_Catalogue_2023.pdf#page=48"
+  ],
+  [
+    "Makita",
+    "DDF482",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В",
+      "момент": "62 Н·м"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=19"
+  ],
+  [
+    "Makita",
+    "DDF458",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В",
+      "момент": "84 Н·м"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=19"
+  ],
+  [
+    "Makita",
+    "DDF485",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В",
+      "момент": "50 Н·м"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=19"
+  ],
+  [
+    "Makita",
+    "DDF486",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=19"
+  ],
+  [
+    "Makita",
+    "DDF484",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В",
+      "момент": "54 Н·м"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=19"
+  ],
+  [
+    "Makita",
+    "DDF489",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=19"
+  ],
+  [
+    "Makita",
+    "DF488D",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=19"
+  ],
+  [
+    "Makita",
+    "DDF083",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В",
+      "момент": "40 Н·м"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=19"
+  ],
+  [
+    "Makita",
+    "DF333D",
+    "Шуруповёрт",
+    {
+      "напряжение": "12 В макс.",
+      "момент": "30 Н·м"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=19"
+  ],
+  [
+    "Makita",
+    "DF332D",
+    "Шуруповёрт",
+    {
+      "напряжение": "12 В макс.",
+      "момент": "35 Н·м"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=19"
+  ],
+  [
+    "Makita",
+    "DF032D",
+    "Шуруповёрт",
+    {
+      "напряжение": "12 В макс.",
+      "момент": "35 Н·м"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=19"
+  ],
+  [
+    "Makita",
+    "DF012D",
+    "Шуруповёрт",
+    {
+      "напряжение": "7,2 В",
+      "момент": "5,6 Н·м"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=19"
+  ],
+  [
+    "Makita",
+    "DHP458",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=19"
+  ],
+  [
+    "Makita",
+    "DHP484",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=20"
+  ],
+  [
+    "Makita",
+    "DHP485",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=20"
+  ],
+  [
+    "Makita",
+    "DHP486",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=20"
+  ],
+  [
+    "Makita",
+    "HP488D",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В",
+      "момент": "47 Н·м"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=20"
+  ],
+  [
+    "Makita",
+    "DTD172",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=20"
+  ],
+  [
+    "Makita",
+    "DTD173",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=20"
+  ],
+  [
+    "Makita",
+    "DTD157",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=20"
+  ],
+  [
+    "Makita",
+    "DTD156",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=20"
+  ],
+  [
+    "Makita",
+    "DTD153",
+    "Шуруповёрт",
+    {
+      "напряжение": "18 В"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=20"
+  ],
+  [
+    "Makita",
+    "TD110D",
+    "Шуруповёрт",
+    {
+      "напряжение": "12 В макс.",
+      "момент": "110 Н·м"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=20"
+  ],
+  [
+    "Makita",
+    "TD111D",
+    "Шуруповёрт",
+    {
+      "напряжение": "12 В макс.",
+      "момент": "135 Н·м"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=20"
+  ],
+  [
+    "Makita",
+    "TD090D",
+    "Шуруповёрт",
+    {
+      "напряжение": "10,8 В",
+      "момент": "90 Н·м"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=20"
+  ],
+  [
+    "Makita",
+    "TD022D",
+    "Шуруповёрт",
+    {
+      "напряжение": "7,2 В",
+      "момент": "25 Н·м"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=21"
+  ],
+  [
+    "Makita",
+    "DP2010",
+    "Электроинструмент",
+    {
+      "мощность": "370 Вт",
+      "обороты": "4200 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=21"
+  ],
+  [
+    "Makita",
+    "DP4010",
+    "Электроинструмент",
+    {
+      "мощность": "720 Вт",
+      "обороты": "2900 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=21"
+  ],
+  [
+    "Makita",
+    "HR2810",
+    "Перфоратор",
+    {
+      "мощность": "800 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=24"
+  ],
+  [
+    "Makita",
+    "HR2630",
+    "Перфоратор",
+    {
+      "мощность": "800 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=24"
+  ],
+  [
+    "Makita",
+    "HR2670",
+    "Перфоратор",
+    {
+      "мощность": "800 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=25"
+  ],
+  [
+    "Makita",
+    "HR2670FT",
+    "Перфоратор",
+    {
+      "мощность": "800 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=25"
+  ],
+  [
+    "Makita",
+    "HR4013C",
+    "Перфоратор",
+    {
+      "мощность": "1100 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=25"
+  ],
+  [
+    "Makita",
+    "HR5202C",
+    "Перфоратор",
+    {
+      "мощность": "1510 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=25"
+  ],
+  [
+    "Makita",
+    "HR4002",
+    "Перфоратор",
+    {
+      "мощность": "1050 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=25"
+  ],
+  [
+    "Makita",
+    "HR2020",
+    "Перфоратор",
+    {
+      "мощность": "710 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=25"
+  ],
+  [
+    "Makita",
+    "HR2230",
+    "Перфоратор",
+    {
+      "мощность": "710 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=25"
+  ],
+  [
+    "Makita",
+    "HR4003C",
+    "Перфоратор",
+    {
+      "мощность": "1100 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=25"
+  ],
+  [
+    "Makita",
+    "HP1630",
+    "Электроинструмент",
+    {
+      "мощность": "710 Вт",
+      "обороты": "3200 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=26"
+  ],
+  [
+    "Makita",
+    "GA005G",
+    "Электроинструмент",
+    {
+      "напряжение": "40 В макс.",
+      "обороты": "8500 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=26"
+  ],
+  [
+    "Makita",
+    "GA013G",
+    "Электроинструмент",
+    {
+      "напряжение": "40 В макс.",
+      "обороты": "8500 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=26"
+  ],
+  [
+    "Makita",
+    "GA021G",
+    "Электроинструмент",
+    {
+      "напряжение": "40 В макс.",
+      "обороты": "8500 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=26"
+  ],
+  [
+    "Makita",
+    "GA023G",
+    "Электроинструмент",
+    {
+      "напряжение": "40 В макс.",
+      "обороты": "8500 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=26"
+  ],
+  [
+    "Makita",
+    "GA027G",
+    "Электроинструмент",
+    {
+      "напряжение": "40 В макс.",
+      "обороты": "8500 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=26"
+  ],
+  [
+    "Makita",
+    "GA029G",
+    "Электроинструмент",
+    {
+      "напряжение": "40 В макс.",
+      "обороты": "8500 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=26"
+  ],
+  [
+    "Makita",
+    "GA051G",
+    "Электроинструмент",
+    {
+      "напряжение": "40 В макс.",
+      "обороты": "9000 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=27"
+  ],
+  [
+    "Makita",
+    "GA047G",
+    "Электроинструмент",
+    {
+      "напряжение": "40 В макс.",
+      "обороты": "8500 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=27"
+  ],
+  [
+    "Makita",
+    "GA037G",
+    "Электроинструмент",
+    {
+      "напряжение": "40 В макс.",
+      "обороты": "7800 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=27"
+  ],
+  [
+    "Makita",
+    "GA038G",
+    "Электроинструмент",
+    {
+      "напряжение": "40 В макс.",
+      "обороты": "6600 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=27"
+  ],
+  [
+    "Makita",
+    "GA035G",
+    "Электроинструмент",
+    {
+      "напряжение": "40 В макс.",
+      "обороты": "8500 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=27"
+  ],
+  [
+    "Makita",
+    "GA036G",
+    "Электроинструмент",
+    {
+      "напряжение": "40 В макс.",
+      "обороты": "8500 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=27"
+  ],
+  [
+    "Makita",
+    "DGA511",
+    "Электроинструмент",
+    {
+      "напряжение": "18 В"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=27"
+  ],
+  [
+    "Makita",
+    "DGA513",
+    "Электроинструмент",
+    {
+      "напряжение": "18 В"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=27"
+  ],
+  [
+    "Makita",
+    "GA5090",
+    "Электроинструмент",
+    {
+      "мощность": "1900 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=27"
+  ],
+  [
+    "Makita",
+    "9565CR",
+    "Электроинструмент",
+    {
+      "мощность": "1400 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=28"
+  ],
+  [
+    "Makita",
+    "GA5040C",
+    "Электроинструмент",
+    {
+      "мощность": "1400 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=28"
+  ],
+  [
+    "Makita",
+    "GA4040",
+    "Электроинструмент",
+    {
+      "мощность": "1100 Вт",
+      "обороты": "11000 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=28"
+  ],
+  [
+    "Makita",
+    "9556HB",
+    "Электроинструмент",
+    {
+      "мощность": "840 Вт",
+      "обороты": "11000 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=28"
+  ],
+  [
+    "Makita",
+    "9558HN",
+    "Электроинструмент",
+    {
+      "мощность": "840 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=28"
+  ],
+  [
+    "Makita",
+    "9553NB",
+    "Электроинструмент",
+    {
+      "мощность": "710 Вт",
+      "обороты": "11000 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=28"
+  ],
+  [
+    "Makita",
+    "9553B",
+    "Электроинструмент",
+    {
+      "мощность": "710 Вт",
+      "обороты": "11000 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=28"
+  ],
+  [
+    "Makita",
+    "GA9060",
+    "Электроинструмент",
+    {
+      "мощность": "2200 Вт",
+      "обороты": "6600 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=28"
+  ],
+  [
+    "Makita",
+    "GA7080",
+    "Электроинструмент",
+    {
+      "мощность": "2700 Вт",
+      "обороты": "8500 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=28"
+  ],
+  [
+    "Makita",
+    "GA9080",
+    "Электроинструмент",
+    {
+      "мощность": "2700 Вт",
+      "обороты": "6600 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=28"
+  ],
+  [
+    "Makita",
+    "GA7081",
+    "Электроинструмент",
+    {
+      "мощность": "2700 Вт",
+      "обороты": "8500 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=28"
+  ],
+  [
+    "Makita",
+    "GA9081",
+    "Электроинструмент",
+    {
+      "мощность": "2700 Вт",
+      "обороты": "6600 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=29"
+  ],
+  [
+    "Makita",
+    "GA7082",
+    "Электроинструмент",
+    {
+      "мощность": "2700 Вт",
+      "обороты": "8500 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=29"
+  ],
+  [
+    "Makita",
+    "GA9082",
+    "Электроинструмент",
+    {
+      "мощность": "2700 Вт",
+      "обороты": "6600 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=29"
+  ],
+  [
+    "Makita",
+    "GA9040S",
+    "Электроинструмент",
+    {
+      "мощность": "2600 Вт",
+      "обороты": "6600 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=29"
+  ],
+  [
+    "Makita",
+    "GA7061R",
+    "Электроинструмент",
+    {
+      "мощность": "2200 Вт",
+      "обороты": "8500 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=29"
+  ],
+  [
+    "Makita",
+    "GA9061R",
+    "Электроинструмент",
+    {
+      "мощность": "2200 Вт",
+      "обороты": "6600 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=29"
+  ],
+  [
+    "Makita",
+    "GA7061",
+    "Электроинструмент",
+    {
+      "мощность": "2200 Вт",
+      "обороты": "8500 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=29"
+  ],
+  [
+    "Makita",
+    "GA9061",
+    "Электроинструмент",
+    {
+      "мощность": "2200 Вт",
+      "обороты": "6600 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=29"
+  ],
+  [
+    "Makita",
+    "GA9020",
+    "Электроинструмент",
+    {
+      "мощность": "2200 Вт",
+      "обороты": "6600 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=29"
+  ],
+  [
+    "Makita",
+    "GA7050",
+    "Электроинструмент",
+    {
+      "мощность": "2000 Вт",
+      "обороты": "8500 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=29"
+  ],
+  [
+    "Makita",
+    "SA7000C",
+    "Электроинструмент",
+    {
+      "мощность": "1600 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=29"
+  ],
+  [
+    "Makita",
+    "GD0601",
+    "Электроинструмент",
+    {
+      "мощность": "400 Вт",
+      "обороты": "25000 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=30"
+  ],
+  [
+    "Makita",
+    "GS6000",
+    "Электроинструмент",
+    {
+      "мощность": "750 Вт",
+      "обороты": "5600 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=30"
+  ],
+  [
+    "Makita",
+    "BO6030",
+    "Электроинструмент",
+    {
+      "мощность": "310 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=30"
+  ],
+  [
+    "Makita",
+    "BO3710",
+    "Электроинструмент",
+    {
+      "мощность": "190 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=31"
+  ],
+  [
+    "Makita",
+    "9032",
+    "Электроинструмент",
+    {
+      "мощность": "500 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=31"
+  ],
+  [
+    "Makita",
+    "LC1230",
+    "Электроинструмент",
+    {
+      "мощность": "1750 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=31"
+  ],
+  [
+    "Makita",
+    "4114S",
+    "Электроинструмент",
+    {
+      "мощность": "2400 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=31"
+  ],
+  [
+    "Makita",
+    "SG1251J",
+    "Штроборез",
+    {
+      "мощность": "1400 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=31"
+  ],
+  [
+    "Makita",
+    "DMC300",
+    "Электроинструмент",
+    {
+      "напряжение": "18 В"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=32"
+  ],
+  [
+    "Makita",
+    "LS1110F",
+    "Электроинструмент",
+    {
+      "мощность": "1450 Вт",
+      "обороты": "4500 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=34"
+  ],
+  [
+    "Makita",
+    "LS1221",
+    "Электроинструмент",
+    {
+      "мощность": "1650 Вт",
+      "обороты": "4000 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=34"
+  ],
+  [
+    "Makita",
+    "LS1045",
+    "Электроинструмент",
+    {
+      "мощность": "1650 Вт",
+      "обороты": "4600 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=34"
+  ],
+  [
+    "Makita",
+    "MLT100",
+    "Электроинструмент",
+    {
+      "мощность": "1500 Вт",
+      "обороты": "4300 об/мин"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=34"
+  ],
+  [
+    "Makita",
+    "SP6000",
+    "Электроинструмент",
+    {
+      "мощность": "1300 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=35"
+  ],
+  [
+    "Makita",
+    "DJV184",
+    "Электроинструмент",
+    {
+      "напряжение": "18 В"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=35"
+  ],
+  [
+    "Makita",
+    "JR3070CT",
+    "Электроинструмент",
+    {
+      "мощность": "1510 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=35"
+  ],
+  [
+    "Makita",
+    "PJ7000",
+    "Электроинструмент",
+    {
+      "мощность": "710 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=36"
+  ],
+  [
+    "Makita",
+    "PC5000C",
+    "Электроинструмент",
+    {
+      "мощность": "1400 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=36"
+  ],
+  [
+    "Makita",
+    "RT0702C",
+    "Электроинструмент",
+    {
+      "мощность": "710 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=36"
+  ],
+  [
+    "Makita",
+    "3709",
+    "Электроинструмент",
+    {
+      "мощность": "530 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=36"
+  ],
+  [
+    "Makita",
+    "VC2512L",
+    "Пылесос",
+    {
+      "мощность": "1000 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=38"
+  ],
+  [
+    "Makita",
+    "VC2000L",
+    "Пылесос",
+    {
+      "мощность": "1000 Вт"
+    },
+    "https://makita.in/wp-content/uploads/2025/07/Mini_Catalogue_2025_26.pdf#page=38"
+  ],
+  [
+    "DeWalt",
+    "DCH273",
+    "Перфоратор",
+    {
+      "патрон": "SDS-plus"
+    },
+    "https://www.dewalt.co.uk/en-gb/product/dch273n-xj/18v-xr-brushless-24mm-sds-plus-hammer-drill-tool-only"
+  ],
+  [
+    "DeWalt",
+    "DCH263",
+    "Перфоратор",
+    {
+      "патрон": "SDS-plus"
+    },
+    "https://www.dewalt.co.uk/en-gb/product/dch263p1-gb/18v-xr-brushless-sds-plus-hammer-drill-28-mm-1-5ah-battery"
+  ],
+  [
+    "Bosch",
+    "PCL 20",
+    "Лазерный нивелир",
+    {
+      "дальность": "10 м"
+    },
+    "https://www.bosch-diy.com/storage/pt-pt/pcl-20-set-100021170-original-pdf-241227-pt-pt.pdf#page=10"
+  ],
+  [
+    "DeWalt",
+    "DCG405N",
+    "Электроинструмент",
+    {
+      "напряжение": "18 В",
+      "диаметр": "125 мм"
+    },
+    "https://www.dewalt.co.uk/en-gb/products/power-tools/grinders/angle-grinders"
+  ],
+  [
+    "Bosch",
+    "GWS 750",
+    "Электроинструмент",
+    {
+      "мощность": "750 Вт"
+    },
+    "https://www.bosch-professional.com/gb/en/products/gws-750-115-mm-0601394260"
+  ]
+]
