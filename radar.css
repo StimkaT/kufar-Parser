@@ -76,10 +76,17 @@
 #radar .visual{height:190px;position:relative;background:#0b111c}
 #radar .photo{padding:0;width:100%;height:100%;background:transparent}
 :is(#radar,#inspector) img{width:100%;height:100%;object-fit:contain;display:block}
-#radar .votes,#radar .rating,#radar .next{position:absolute;top:10px;right:10px;display:flex;gap:5px}
-#radar .votes button,#radar .next{background:#101722dd;font-size:18px;width:34px;height:34px;padding:0}
+#radar .votes,#radar .rating{position:absolute;top:10px;right:10px;display:flex;gap:5px}
+#radar .votes button{background:#101722dd;font-size:18px;width:34px;height:34px;padding:0}
 #radar .votes button.on,#inspector button[data-action="like"].on{background:#6ee7b7;color:#102d23}
-#radar .next{top:48%}
+#radar .visual .photo-step{position:absolute;top:50%;margin:-18px 0 0;display:grid;place-items:center;box-sizing:border-box;width:36px;height:36px;padding:0;border-radius:50%;background:#081220ae;color:white;border:1px solid #ffffff36;box-shadow:0 2px 6px #0003;transition:background .15s,color .15s}
+#radar .photo-step[data-action=prev]{left:8px}
+#radar .photo-step[data-action=next]{right:8px}
+#radar .visual .photo-step:is(:hover,:focus-visible){background:#123b40eb;color:#83f5d6;border-color:currentColor}
+#radar .photo-step svg{pointer-events:none}
+#radar .photo-count{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);padding:3px 9px;border-radius:20px;white-space:nowrap;pointer-events:none;background:#081220c7;color:#fff;font:600 12px/16px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+#radar .visual:has(.photo-count)>.lot-off-label{max-width:calc(50% - 40px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#radar .compact .visual:has(.photo-count)>[data-deal-id]{left:50%;transform:translateX(-50%);max-width:calc(100% - 96px);max-height:46px;overflow:auto}
 #radar .rating{left:10px;right:auto;background:#111b2be8;padding:5px 9px;border-radius:8px;pointer-events:none}
 #radar .rating small{color:#d8e1f1}
 [data-deal-id]:empty{display:none!important}

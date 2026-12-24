@@ -7,7 +7,7 @@ const assert=require('node:assert')
  w.eval($('#k-lot-url').textContent)
  const filters=['a','b','mkt_personal_a','mkt_personal_b'].map(profile=>({profile,name:profile}))
  const layout={folders:[{name:'Folder',ids:['a','b']},{name:'',ids:[]}],collapsed:false,revision:''}
- const data={cards:['a','b'].map((k,i)=>({id:String(i+1),title:'Lot'+k,price:11,photos:[],estimate:{},peers:[],sources:['mkt_personal_'+k]})),options:{profit:30},blocked:{},receipts:{},sellers:{},records:{1:{title:'Lota',stage:'Торг'},2:{title:'Lotb',stage:'Торг'}},history:2,historyIds:['1','2']}
+ const data={cards:['a','b'].map((k,i)=>({id:String(i+1),title:'Lot'+k,price:11,photos:i?['/api/a']:['/api/a','/api/b','/api/c'],estimate:{},peers:[],sources:['mkt_personal_'+k]})),options:{profit:30},blocked:{},receipts:{},sellers:{},records:{1:{title:'Lota',stage:'Торг'},2:{title:'Lotb',stage:'Торг'}},history:2,historyIds:['1','2']}
  data.cards[1].liked=true
  Object.assign(data.cards[0],{productClass:'generic',autoClass:'generic'})
  data.localAI={settings:{enabled:true},status:{model:'run-test'}}
@@ -98,7 +98,7 @@ const assert=require('node:assert')
  assert.equal(w.localStorage.getItem('kufar.speech.enabled'),'0')
  w.HTMLElement.prototype.scrollIntoView=function(){}
  w.eval(app.slice(app.indexOf('function initFilterChoices()'),app.indexOf('initFilterChoices();')+'initFilterChoices();'.length))
- for(const select of d.querySelectorAll('select[multiple]')){
+ for(const select of d.querySelectorAll('#f-region,#f-area')){
   select.disabled=false
   select.innerHTML='<optgroup label="A"><option>Аист</option><option selected>Бобр</option></optgroup><optgroup label="B"><option>Кот</option><option selected>Слон</option></optgroup>'
   select.dispatchEvent(new w.Event('change'))
@@ -328,6 +328,19 @@ const assert=require('node:assert')
  }
  click('#inspector [data-action="close"]')
  assert(!$('#radar').hidden)
+ const gallery='#items article[data-row="1"] .visual'
+ const step=(direction,number)=>{
+  click(gallery+' [data-action='+direction+']')
+  assert.equal($(gallery+' .photo-count').textContent,number+' / 3')
+  assert.equal($(gallery+' .photo img').getAttribute('src'),'/api/'+'abc'[number-1])
+  assert(!$('#inspector').open)
+ }
+ assert(!$('#items article[data-row="2"] :is(.photo-step,.photo-count)'))
+ assert.equal($(gallery+' .photo-count').textContent,'1 / 3')
+ step('prev',3);step('next',1);step('next',2);step('prev',1)
+ assert(!$('#market-report').textContent.includes('Причина снятия'))
+ assert($('#market-tabs [data-market-tab="9"]').title.includes('Причина снятия'))
+ assert($('#market-tabs [data-market-tab="8"]').title.includes('последней проверке'))
  const sort=$('#sort2')
  assert.equal(d.querySelectorAll('#items .product-tag').length,2)
  sort.value='По классу'

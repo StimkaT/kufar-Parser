@@ -341,9 +341,9 @@ const marketUI = (() => {
   duration.onchange=reloadMarket;
   const isMarket = id => id?.startsWith('mkt_');
   const views = [
-    [8,'Для покупки','По условиям Радара',s=>s.purchase],
+    [8,'Для покупки','По условиям Радара. В боковой панели указаны лоты в продаже по последней проверке.',s=>s.purchase],
     [0,'Все','Все объявления',s=>s.counts[0]],
-    [9,'Сняты с продажи','Закрытые или дважды недоступные объявления',s=>s.withdrawn_found??s.withdrawn],
+    [9,'Сняты с продажи','Закрытые или дважды недоступные объявления. Причина снятия неизвестна.',s=>s.withdrawn_found??s.withdrawn],
     [6,'Исключены','Не участвуют в проверках этого фильтра',s=>s.counts[6]],
     [7,'Корзина · 7 дней','Можно восстановить в течение 7 суток',s=>s.trash]
   ];
@@ -413,6 +413,7 @@ const marketUI = (() => {
       'Опубликовано '+date(m.start),m.end?'Снято ≈ '+date(m.end):'',
       'Начальная цена '+money(m.first),
       delta?(delta>0?'+':'')+money(delta)+' ('+num(delta*100/m.first)+'%)':''].filter(Boolean).join('\n');
+    note.title='Время по Минску'
     el.querySelector('.price').after(note);
     lotAnalytics.attach(el,ad);
     archiveUI.action(el,ad);

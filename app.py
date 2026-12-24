@@ -172,8 +172,11 @@ async def clear_market(profile: str, expected: int):
 @app.get("/analytics.js")
 async def analytics_script():
     return FileResponse(Path(__file__).with_name("analytics.js"), media_type="text/javascript")
-from category_filter import SECTIONS
+from category_filter import SECTIONS, CODES
 CATEGORY_JSON = json.dumps(SECTIONS, ensure_ascii=False)
+FIELD_JSON = json.dumps(json.loads(Path(__file__).with_name('kufar_fields.json').read_text(encoding='utf-8')),
+                        ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
+CODE_JSON = json.dumps(CODES,ensure_ascii=False).replace('<',r'\u003c')
 REGION_DATA = json.loads(Path(__file__).with_name("regions.json").read_text(encoding="utf-8"))
 REGION_JSON = json.dumps(REGION_DATA, ensure_ascii=False)
 TEST_AD = {"ad_id":"1101097247", "subject":"ТЕСТ: отправка сообщения на Kufar", "description":"Тестовый лот для проверки отправки", "price_byn":0, "list_time":"", "area_name":"Тестовое объявление", "ad_link":"https://www.kufar.by/item/1101097247", "image_url":None, "pinned":True}
@@ -371,6 +374,8 @@ async def home():
     return (Path(__file__).with_name("index.html").read_text(encoding="utf-8")
             .replace("__SPEECH_CURSOR__", str(speech_cursor()))
             .replace("__CATEGORY_TREE__", CATEGORY_JSON)
+            .replace("__KUFAR_FIELDS__", FIELD_JSON)
+            .replace("__KUFAR_CODES__", CODE_JSON)
             .replace("__REGION_DATA__", REGION_JSON))
 
 @app.get("/sidebar.js")

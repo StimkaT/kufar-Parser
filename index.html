@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kufar 2.0</title>
-<link rel="stylesheet" href="/radar.css?v=sort3">
+<link rel="stylesheet" href="/radar.css?v=photos4">
 <style>
 *{box-sizing:border-box}
 body{max-width:1500px;margin:0 auto;padding:clamp(16px,3vw,36px);background:#101522;color:#e8edf5;font:16px/1.45 system-ui,sans-serif}
@@ -62,9 +62,16 @@ button.is-running{box-shadow:0 0 0 3px #6ee7b744}
 #profile-limits[hidden]{display:none}
 #profile-limits .phrase-summary{max-height:150px;overflow:auto;align-content:start;margin-top:5px}
 #profile-limits .phrase-chip{white-space:normal;overflow-wrap:anywhere;max-width:100%}
-#category-pairs .phrase-row{display:flex;gap:6px;align-items:end}
-#category-pairs label{flex:1;min-width:0}
-#category-pairs button,.rule-add{padding:7px 12px;border-radius:8px;background:#314560;color:white}
+.rule-add,.category-row button.row-action{padding:7px 12px;border-radius:8px;background:#314560;color:white}
+#category-rows{grid-column:span 2;display:grid;align-content:start;gap:10px;min-width:0;container-type:inline-size}
+.category-row{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);align-items:end;gap:6px;min-width:0}
+.category-row label{min-width:0}
+.category-row button.row-action{width:36px;height:40px;padding:0;font:600 21px/1 system-ui;color:#80ebce}
+.category-row select{color-scheme:dark;min-width:0;width:100%;text-overflow:ellipsis}
+#categoryOptions:empty{display:none}
+@container(max-width:300px){.category-row{grid-template-columns:minmax(0,1fr) 36px}.category-row .subcategory-field{grid-column:1/-1}}
+@media(max-width:480px){#category-rows{grid-column:1/-1}}
+@container(max-width:370px){#category-rows{grid-column:1/-1}}
 #profile-limits input[type=checkbox]{width:auto}
 #phrase-summary .phrase-chip{cursor:text}
 #purchase-zones legend{font-weight:600;color:#eef6ff}
@@ -87,6 +94,7 @@ button.is-running{box-shadow:0 0 0 3px #6ee7b744}
 body{height:100vh;height:100dvh;overflow:hidden;padding-block:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 .filter-panel,header{position:relative;z-index:2;background:#101522}
 .filter-panel{display:flex;flex-direction:column;max-height:68dvh;padding:12px 0;gap:10px;border-bottom:1px solid #293449}
+.market-mode .filter-panel:has(#market-report:not([hidden])){border-bottom:0;padding-bottom:0}
 .filter-panel h1{margin:0;font-size:24px}
 .tab-row{display:flex;align-items:center;gap:10px;justify-content:space-between}
 #tabs{margin:0;flex-wrap:nowrap;overflow-x:auto;min-width:0}
@@ -114,6 +122,7 @@ header>div:last-child{gap:4px}
 .fields .filter-choice{position:relative;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:30px}
 .filter-choice::after{content:"";position:absolute;right:13px;top:40%;width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .filter-choice[aria-expanded=true]{border-color:#6ee7b7}
+.subcategory-field .filter-choice:disabled,.subcategory-field select:disabled{opacity:.5;cursor:not-allowed;filter:none}
 .filter-popup{position:fixed;z-index:1000;display:flex;flex-direction:column;gap:8px;padding:10px;background:#192235;color:#eff5ff;border:1px solid #46536a;border-radius:12px;box-shadow:0 12px 32px #0007;font-size:14px;box-sizing:border-box}
 .filter-popup [role=listbox]{overflow:auto;overscroll-behavior:contain}
 .filter-popup [role=listbox] hr{border:0;border-top:1px solid #536682;margin:7px 6px}
@@ -335,7 +344,6 @@ body.reset-current #grid,body.reset-current #market-report,body.reset-current.ra
 #sale-duration{color-scheme:dark;background:#101522;color:#edf4ff;border:1px solid #46536a;border-radius:8px;padding:7px 10px;max-width:100%}
 #market-apply,#market-discard{display:none}
 .market-mode #market-apply:not([hidden]),.market-mode #market-discard:not([hidden]){display:inline-block}
-#market-report small{display:block;color:#a6bad7;font-size:12px}
 .market-note{white-space:pre-line;font-size:13px;line-height:1.55;color:#bed3ef}
 .market-mode #grid{grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:15px}
 .market-valuation{display:none}
@@ -659,9 +667,10 @@ button.k-saving:before{margin-right:7px;border-color:currentColor;border-right-c
     <label>Поиск по Kufar<input id="f-query" placeholder="например iPhone"></label>
     <div class="search-phrases-field"><div class="phrase-heading"><span>Искать в тексте</span></div><div id="f-phrases" class="phrase-list"></div></div>
     <div class="search-phrases-field"><div class="phrase-heading"><span>Не искать</span> <button type="button" id="negative-examples" style="padding:3px 8px;font-size:12px;background:#503346;color:#ffced8">Куда не смотреть</button></div><div id="f-exclude-phrases" class="phrase-list"></div></div>
-    <label>Категория<select id="f-section" onchange="sectionChanged()"></select></label>
-    <label>Подкатегория<select id="f-subcategory" onchange="subcategoryChanged()"></select></label>
-    <label>Код категории Kufar (cat)<input id="f-category" inputmode="numeric" placeholder="например 17010"></label>
+    <div id="category-rows"></div>
+    <select hidden multiple id="f-section"></select>
+    <select hidden multiple id="f-subcategory" disabled></select>
+    <input id="f-category" type="hidden">
     <input id="f-category-params" type="hidden" value="{}">
     <label>Регион<select id="f-region" onchange="regionChanged()"><option value="">Вся Беларусь</option></select></label>
     <label class="area-field">Город / район<select id="f-area" aria-label="Город или район"></select></label>
@@ -671,7 +680,6 @@ button.k-saving:before{margin-right:7px;border-color:currentColor;border-right-c
   </div>
   <div id="categoryOptions" class="fields"></div>
   <div id="phrase-summary" class="phrase-summary" aria-live="polite"></div>
-  <div id="category-pairs" class="fields"></div>
   <fieldset id="profile-limits" hidden><legend>Правила поиска</legend><div class="fields"></div></fieldset>
   <fieldset class="publication" id="publication">
     <legend>Период публикации <small>· Минск</small></legend>
@@ -698,7 +706,6 @@ button.k-saving:before{margin-right:7px;border-color:currentColor;border-right-c
     <div id="purchase-list" style="display:flex;flex-wrap:wrap;gap:12px"></div>
     <button type="button" id="purchase-add">+ Добавить зону</button>
     <small id="purchase-hint"></small>
-    <div><small>Подходит любой выбранный регион, город или круг. Радиус по прямой. Если координат нет, используем центр населённого пункта.</small></div>
   </fieldset>
   <div class="seller-modes"><label class="checkbox-field"><input id="f-private" type="checkbox" onchange="sellerModeChanged('private')"> Только частные продавцы</label><label class="checkbox-field"><input id="f-non-private" type="checkbox" onchange="sellerModeChanged('non-private')"> Только НЕ частные объявления</label><label class="checkbox-field"><input id="f-free" type="checkbox" onchange="syncPriceFields()"> Бесплатно</label></div>
   <div class="filter-actions"><button id="export-one" class="reset" type="button">Экспортировать фильтр</button><button hidden type="button" class="go" id="market-apply">Применить</button><button hidden type="button" id="market-discard">Отменить</button><span id="save-state" class="muted" role="status"></span><button class="reset" onclick="resetFilter()">Сбросить фильтры</button></div>
@@ -717,7 +724,6 @@ button.k-saving:before{margin-right:7px;border-color:currentColor;border-right-c
       <option value="5">От месяца (30 суток)</option>
     </select>
   </label>
-  <small>«Сняты с продажи» включает закрытые и дважды недоступные объявления. Причина снятия неизвестна. В сайдбаре указаны «Для покупки» - «В продаже по последней проверке». Время по Минску.</small>
 </section>
 </div>
 <style>
@@ -1119,8 +1125,8 @@ body.market-mode #grid,body.market-mode #radar{box-sizing:border-box;padding-rig
   <p id="load-source"></p>
 </dialog>
 <script src="/traffic.js?v=sweep3"></script>
-<script src="/analytics.js?v=brands1"></script>
-<script src="/sidebar.js?v=onepage1"></script><script>const CATEGORY_TREE=__CATEGORY_TREE__;const REGION_DATA=__REGION_DATA__;</script><script src="/app.js?v=onepage1"></script>
+<script src="/analytics.js?v=photos4"></script>
+<script src="/sidebar.js?v=onepage1"></script><script>try{window.KUFAR_FIELDS=__KUFAR_FIELDS__;window.KUFAR_CODES=__KUFAR_CODES__}catch{window.KUFAR_FIELDS={};window.KUFAR_CODES={}}const CATEGORY_TREE=__CATEGORY_TREE__;const REGION_DATA=__REGION_DATA__;</script><script src="/app.js?v=photos4"></script>
 <div id="radar" hidden></div>
 <dialog id="filter-options" aria-labelledby="filter-options-title">
  <div class="bar"><h2 id="filter-options-title">Параметры фильтра</h2><button type="button" aria-label="Закрыть" autofocus>✕</button></div>
@@ -1178,9 +1184,9 @@ body.market-mode #grid,body.market-mode #radar{box-sizing:border-box;padding-rig
 <div class="factory-row"><button type="submit">Сохранить</button><button type="button" id="factory-back">Назад</button></div>
 </form>
 </dialog>
-<script src="/radar.js?v=sort3"></script>
+<script src="/radar.js?v=photos4"></script>
 <link rel="stylesheet" href="/training.css?v=offers2">
 <dialog id="ai-hub" aria-labelledby="ai-title"></dialog>
-<script src="/training.js?v=brands1"></script>
+<script src="/training.js?v=photos4"></script>
 <script src="/photo-ocr.js?v=deal1"></script>
 </body></html>

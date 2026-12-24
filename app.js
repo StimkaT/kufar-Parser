@@ -77,10 +77,8 @@ function subcategoryChanged() {
   const multi = field('section').selectedOptions.length>1 || field('subcategory').selectedOptions.length>1;
   const option = multi ? null : field('subcategory').selectedOptions[0];
   field('category').disabled = multi;
-  field('category').placeholder = multi ? 'Несколько категорий' : 'например 17010';
   field('category').value = option?.dataset.cat || '';
   field('category-params').value = option?.dataset.params || '{}';
-  categoryPairs();
   renderCategoryOptions();
 }
 function initRegionOptions() {
@@ -189,34 +187,136 @@ function numeric(el){
   if(el.validity.badInput||!el.checkValidity())throw Error('Проверьте поле «'+el.parentElement.textContent.trim()+'»')
   return el.value===''?null:el.valueAsNumber
 }
-function categoryPairs(){
-  const root=document.getElementById('category-pairs')
-  root.replaceChildren()
-  if(field('category').disabled)return
-  const add=document.createElement('button')
-  add.type='button';add.textContent='+ Параметр Kufar';root.append(add)
-  function pair(k='',v=''){
-    const row=document.createElement('div')
-    row.className='phrase-row'
-    row.innerHTML='<label>Ключ<input aria-label="Ключ параметра"></label><label>Значение<input aria-label="Значение параметра"></label><button type="button" aria-label="Удалить параметр">×</button>'
-    const [key,val]=row.querySelectorAll('input')
-    key.value=k;val.value=v
-    row.lastChild.onclick=()=>{row.remove();changed(0)}
-    add.before(row)
-    return key
+function fieldCatalog(code,section,sub){
+  const tree=typeof CATEGORY_TREE==='undefined'?[]:CATEGORY_TREE
+  const items=tree.find(x=>x.name===section)?.subcategories||[]
+  let parent=''
+  if(!code&&sub&&items.some(entry=>entry.name===sub)){
+    for(const entry of items){
+      if(entry.cat)parent=entry.cat
+      if(entry.name===sub)break
+    }
   }
-  for(const [k,v] of Object.entries(JSON.parse(field('category-params').value||'{}')))pair(k,v)
-  add.onclick=()=>pair().focus()
+  const dict=window.KUFAR_FIELDS||{}
+  const id=code||parent
+  if(Object.hasOwn(dict,id))return dict[id]
+  // Linked category names may have no explicit category code.
+  const common={rtr:['Тип оплаты',{'1':'Цена','2':'Бесплатно'}]}
+  if(!section||code)return common
+  const bySection=window.KUFAR_CODES?.[section]||{}
+  const params=items.find(entry=>entry.name===sub)?.params||{}
+  for(const key of Object.keys(params)){
+    for(const cat of Object.values(bySection)){
+      const spec=dict[cat]?.[key]
+      if(spec){common[key]=spec;break}
+    }
+  }
+  return common
+}
+const splitKufar=v=>v.startsWith('v.or:')?v.slice(5).split(','):[v]
+window.kufarParameterText=(f,key,value)=>{
+  const definitions=fieldCatalog(f.category,f.section,f.subcategory)
+  const info=Object.hasOwn(definitions,key)?definitions[key]:null
+  const parts=splitKufar(String(value))
+  return (info?.[0]||key)+' — '+parts.map(v=>info&&Object.hasOwn(info[1],v)?info[1][v]:v).join(', ')
+}
+let openSubcategories
+function visibleCategories(f,groups){
+  if(Object.keys(groups).length||!f.category)return groups
+  // Older profiles store a code and a list of parameter values instead of names.
+  for(const [section,codes] of Object.entries(window.KUFAR_CODES||{})){
+    const label=Object.keys(codes).find(name=>codes[name]===String(f.category))
+    if(!label)continue
+    const entries=Object.entries(f.category_params||{})
+    if(entries.length===1){
+      const [key,raw]=entries[0], labels=window.KUFAR_FIELDS?.[f.category]?.[key]?.[1]
+      const children=splitKufar(String(raw)).map(value=>labels?.[value])
+      const menu=CATEGORY_TREE.find(item=>item.name===section)?.subcategories||[]
+      if(children.every(name=>name&&menu.some(x=>(x.name||x)===name)))return {[section]:children}
+    }
+    return {[section]:[label]}
+  }
+  return groups
+}
+function categoryRows(f,groups){
+  const box=document.getElementById('category-rows')
+  box.replaceChildren()
+  const rows=[]
+  function syncChoices(){
+    const chosen=new Set(rows.map(r=>r.section.value).filter(Boolean))
+    for(const {section} of rows){
+      for(const opt of section.options)opt.disabled=!!opt.value&&!opt.selected&&chosen.has(opt.value)
+    }
+    rows[0].action.disabled=rows.some(r=>!r.section.value)||chosen.size>=CATEGORY_TREE.length
+  }
+  function commit(){
+    const selected={}
+    for(const {section,sub} of rows){
+      if(section.value)selected[section.value]=[...sub.selectedOptions].map(o=>o.value)
+    }
+    restoreParents('section',selected)
+    sectionChanged(selected)
+    syncChoices()
+  }
+  function add(name='',saved=[]){
+    const row=document.createElement('div')
+    row.className='category-row'
+    row.innerHTML='<label>Категория<select aria-label="Категория"></select></label><button class="row-action" type="button"></button><label class="subcategory-field">Подкатегории<button class="filter-choice" type="button" aria-haspopup="listbox" aria-expanded="false"></button></label>'
+    const section=row.querySelector('select'), trigger=row.querySelector('.filter-choice'),action=row.querySelector('.row-action')
+    const sub=document.createElement('select')
+    sub.multiple=true
+    const first=!rows.length
+    const entry={section,sub,action}
+    rows.push(entry)
+    section.add(new Option(first?'Все категории':'Выберите категорию',''))
+    for(const title of new Set([...CATEGORY_TREE.map(c=>c.name),...Object.keys(groups)]))section.add(new Option(title,title))
+    section.value=name
+    function caption(){
+      const names=[...sub.selectedOptions].map(o=>o.text)
+      trigger.disabled=!sub.options.length
+      trigger.textContent=names.length?names[0]+(names.length>1?' +'+(names.length-1):''):'Все подкатегории'
+      trigger.title=!section.value?'Сначала выберите категорию':names.join(', ')||'Все подкатегории'
+      trigger.setAttribute('aria-label','Подкатегории '+section.value+' — '+trigger.title)
+    }
+    function fill(values){
+      const items=CATEGORY_TREE.find(c=>c.name===section.value)?.subcategories||[]
+      const names=new Set([...items.map(x=>x.name||x),...values])
+      sub.replaceChildren(...[...names].map(n=>new Option(n,n,false,values.includes(n))))
+      caption()
+    }
+    fill(saved)
+    action.textContent=first?'+':'−'
+    action.title=first?'Добавить категорию':'Убрать категорию'
+    action.setAttribute('aria-label',action.title)
+    action.onclick=()=>{
+      if(first){add().focus();return}
+      rows.splice(rows.indexOf(entry),1)
+      row.remove()
+      if(section.value){commit();changed(0)}else syncChoices()
+    }
+    section.onchange=()=>{
+      if(first&&!section.value&&rows.length>1){
+        const other=rows[1],values=[...other.sub.selectedOptions].map(o=>o.value)
+        section.value=other.section.value
+        other.section.closest('.category-row').remove()
+        rows.splice(1,1)
+        fill(values);commit();return
+      }
+      fill([])
+      commit()
+    }
+    trigger.onclick=()=>openSubcategories(sub,trigger,'Подкатегории · '+section.value)
+    trigger.onkeydown=e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();trigger.click()}}
+    sub.onchange=()=>{caption();commit();changed(0)}
+    box.append(row)
+    syncChoices()
+    return section
+  }
+  for(const [name,values] of Object.entries(visibleCategories(f,groups)))add(name,values)
+  if(!rows.length)add()
 }
 function editedParameters(){
-  const entries=[]
-  for(const row of document.querySelectorAll('#category-pairs .phrase-row')){
-    const [k,v]=[...row.querySelectorAll('input')].map(e=>e.value.trim())
-    if(!k&&!v)continue
-    if(!k||!v||entries.some(([key])=>key===k))throw Error('Проверьте ключ и значение параметра Kufar')
-    entries.push([k,v])
-  }
-  return Object.fromEntries(entries)
+  return JSON.parse(field('category-params').value||'{}')
 }
 function ruleFields(f){
   const el=id=>document.getElementById(id)
@@ -269,14 +369,14 @@ function restoreChoices(f={}) {
     f.region ? {[f.region]:f.area||[]} : {});
   restoreParents('section', cats);
   sectionChanged(cats);
-  if (!field('category').disabled && f.category) {
-    field('category').value = f.category;
+  if (!field('category').disabled && (f.category||Object.keys(f.category_params||{}).length)) {
+    if(f.category)field('category').value = f.category;
     field('category-params').value = JSON.stringify(f.category_params||{});
   }
   const purchase=f.purchase
   const panel=document.getElementById('purchase-zones')
   panel.hidden=!purchase
-  categoryPairs()
+  categoryRows(f,cats)
   ruleFields(f)
   document.getElementById('purchase-list').replaceChildren()
   if(purchase){
@@ -425,7 +525,7 @@ function syncPriceFields() {
   document.getElementById('f-min').disabled = free;
   document.getElementById('f-max').disabled = free;
 }
-function renderCategoryOptions(saved=[]){const root=document.querySelector('#f-section').value,sub=document.querySelector('#f-subcategory').value,labels=sub&&!field('category').disabled?(templates[root]||[]):[];document.querySelector('#categoryOptions').innerHTML=labels.map((x,i)=>`<label>${x}<input class="category-word" data-label="${x}" value="${esc(saved[i]||'')}" placeholder="необязательно"></label>`).join('')|| (field('category').disabled?'<span class="muted">Выбрано несколько категорий</span>':root?'<span class="muted">Выберите подкатегорию для профильных параметров. Значения будут добавлены в поиск по словам.</span>':'')}
+function renderCategoryOptions(saved=[]){const root=document.querySelector('#f-section').value,sub=document.querySelector('#f-subcategory').value,labels=sub&&!field('category').disabled?(templates[root]||[]):[];document.querySelector('#categoryOptions').innerHTML=labels.map((x,i)=>`<label>${x}<input class="category-word" data-label="${x}" value="${esc(saved[i]||'')}" placeholder="необязательно"></label>`).join('')}
 function fillForm(f){publication.load(f?.period);document.querySelector('.search-phrases-field .phrase-heading span').textContent=f?.resale&&!['mow_work','mow_service'].includes(f.spec)?'Искать в заголовке':'Искать в тексте';showLoaded(0);poll++;running=null;showControls();showSave('');document.querySelector('#grid').replaceChildren();renderedKey='';document.querySelector('#grid').scrollTop=0;document.querySelector('#status').textContent='';document.querySelector('#f-name').value=f?.name||'';document.querySelector('#f-query').value=f?.query_text||'';renderPhrases(f?.text_words||[]);renderPhrases(f?.exclude_words||[],'exclude');restoreChoices(f);document.querySelector('#f-interval').value=f?.interval_seconds??180;document.querySelector('#f-private').checked=!!f?.only_private;document.querySelector('#f-non-private').checked=!!f?.only_non_private;document.getElementById('f-free').checked=!!f?.only_free;syncPriceFields();renderCategoryOptions(f?.category_words||[]);document.querySelector('#formTitle').textContent=f?f.name:'Новый фильтр'}
 function openProfile(p){activeFolder=null;profile=p;renderedKey='';renderTabs();fillForm(filters.find(f=>f.profile===p));return refresh(false,true)}
 async function loadFilters(initial){activeFolder=null;await sidebarUI.load();filters=await(await fetch('/api/filters')).json();field('section').replaceChildren(...CATEGORY_TREE.map(c=>new Option(c.name,c.name)));initRegionOptions();if(!filters.some(f=>f.profile===profile))profile=filters[0]?.profile||'';renderTabs();fillForm(filters.find(f=>f.profile===profile));initial?.finish();return refresh(false,true)}
@@ -954,9 +1054,10 @@ function initFilterChoices() {
     for (const [select, button] of controls) {
       const selected = [...select.selectedOptions].map(o=>o.text);
       button.textContent = selected.length ? selected[0] + (selected.length>1?' +'+(selected.length-1):'') : empty[select.id];
-      button.title = selected.join(', ') || button.textContent;
+      const needsSection = select.id==='f-subcategory' && !document.getElementById('f-section').selectedOptions.length;
+      button.title = needsSection ? 'Сначала выберите категорию' : selected.join(', ') || button.textContent;
       button.setAttribute('aria-label', button.dataset.label + ' — ' + button.title);
-      button.disabled = select.disabled;
+      button.disabled = needsSection || select.disabled;
     }
   }
 
@@ -1096,7 +1197,8 @@ function initFilterChoices() {
   }
 
   const observer = new MutationObserver(sync);
-  for (const id of ['f-section','f-subcategory','f-region','f-area']) {
+  openSubcategories=open
+  for (const id of ['f-region','f-area']) {
     const select = document.getElementById(id);
     select.multiple = true;
     const label = select.parentElement.firstChild.textContent.trim();
@@ -1119,7 +1221,7 @@ function initFilterChoices() {
     select.before(button);
     select.hidden = true;
     controls.set(select,button);
-    observer.observe(select, {childList:true});
+    observer.observe(select, {childList:true, attributeFilter:['disabled']});
     select.addEventListener('change',sync);
   }
   sync();

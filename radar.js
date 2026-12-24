@@ -698,17 +698,25 @@ function reviewOffer(r,queue=offerQueue.slice(),catalog=false){
 function offLabel(r){
  return ['sold','removed','expired','absent'].includes(r.status)?'<span class="lot-off-label">Снято с продажи</span>':''
 }
+const photoPositions=new Map()
+function photoNav(id,total,index){
+ if(total<2)return ''
+ const arrow=(action,label,path)=>`<button type="button" class="photo-step" data-action="${action}" data-id="${esc(id)}" aria-label="${label}"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg></button>`
+ return arrow('prev','Предыдущее фото','M13 4L7 10l6 6')+arrow('next','Следующее фото','M7 4l6 6-6 6')+
+  `<span class="photo-count" aria-live="polite">${index+1} / ${total}</span>`
+}
 function tile(r){
  const id=r.id
+ const index=(photoPositions.get(id)||0)%(r.photos.length||1)
  const model=db.personal
  const limit=model?.active&&r.cap>0&&!r.manual.length&&!num(r.d.forecast)?r.cap*(model.rates[r.d.category||r.category||scopeKey]??model.ratio):null
  return `<article data-row="${id}" class="${offLabel(r)?'lot-withdrawn':''} ${!seen.has(id)?'new':''} ${r.hot?'hot':''} ${r.d.sent?'sent':''}" tabindex="0">
- <div class="visual">${btn('open',img(r),id,'photo')}<div class="rating">${badge(r)}</div>${dealBadge(id)}
- ${offLabel(r)}${r.photos.length>1?btn('next','›',id,'next'):''}
+ <div class="visual">${btn('open',img(r,index),id,'photo')}<div class="rating">${badge(r)}</div>${dealBadge(id)}
+ ${offLabel(r)}${photoNav(id,r.photos.length,index)}
  <div class="votes">${favoriteButton(r)}${btn('block','👎',id)}</div></div>
  <div class="bio">
   ${classTag(r)}
- <small>${esc(r.place||'Район не указан')} · ${age(r.posted)}</small>
+ <small title="Время по Минску">${esc(r.place||'Район не указан')} · ${age(r.posted)}</small>
  ${btn('open',esc(r.title),id,'title')}${window.lotURL(id)}
  <div class="price2"><strong>${money(r.price)}</strong> ${r.previous&&r.previous!==r.price?`<s>${fmt(r.previous)}</s>`:''}
  ${r.discount==null?'':`<em>${r.discount>=0?'−':'+'}${fmt(Math.abs(r.discount))}% к рынку</em>`}</div>
@@ -1591,7 +1599,14 @@ async function action(e){
  if(['open','other','write'].includes(a))inspect(id,a==='write')
  if(a==='close')panel.close()
  if(a==='photo')$('.hero').innerHTML=img(rows.find(x=>x.id===focusId),num(id))
- if(a==='next'){b.dataset.index=(num(b.dataset.index)+1)%r.photos.length;b.closest('article').querySelector('.photo').innerHTML=img(r,num(b.dataset.index))}
+ if((a==='next'||a==='prev')&&r?.photos?.length>1){
+  const visual=b.closest('.visual'), total=r.photos.length
+  const index=((photoPositions.get(id)||0)+(a==='next'?1:-1)+total)%total
+  photoPositions.set(id,index)
+  visual.querySelector('.photo').innerHTML=img(r,index)
+  visual.querySelector('.photo-count').textContent=(index+1)+' / '+total
+  return
+ }
  if(a==='delivery'){
  const f=$('#trade')
  f.elements.delivery.value=(2*num(f.elements.km.value)*num(opts.kmCost)).toFixed(2)
@@ -1961,6 +1976,7 @@ open:'Открыть подробности лота, расчёт прибыл�
 other:'Открыть связанный лот, чтобы сверить цену и описание.',
 like:'Добавить лот в избранное для наблюдения и комментариев.',
 block:'Скрыть лот во всех фильтрах, аналитике и Радаре. Причину можно указать перед подтверждением.',
+prev:'Показать предыдущую фотографию лота.',
 next:'Перейти к следующей сохранённой фотографии лота.',
 photo:'Показать эту фотографию крупно.',
 compare:'Добавить лот в сравнение. Повторное нажатие убирает его из списка сравнения.',
@@ -2019,7 +2035,6 @@ history:'Выгружать историю цен для просмотра вн
 specs:'Сохранять доступные характеристики товара в файловом архиве.'
 }
 const ids = {
-'f-category':'Код категории Kufar для запроса. При выборе категории и подкатегории значение заполняется автоматически.',
 'filter-settings':'Параметры выбранного фильтра','show-favorites':actions.saved,'load-open':actions.load,
 'open-rail':'Показать каталоги фильтров, аналитику, избранное и чёрный список.',
 'hide-rail':'Скрыть боковую панель и освободить место для объявлений.',
@@ -2033,8 +2048,8 @@ const ids = {
 'fold':'Скрыть или раскрыть условия поиска. Работа фильтра продолжится.',
 'f-name':'Название в каталоге, уведомлениях и общей ленте папки.',
 'f-query':'Запрос, который отправится на Kufar. Оставьте пустым для поиска по остальным условиям.',
-'f-section':'Выберите одну или несколько категорий. Без уточнения поиск охватывает все их подкатегории.',
-'f-subcategory':'Уточните тип товара внутри выбранных категорий. Можно отметить несколько вариантов.',
+'f-section':'Одна категория в строке. Нажмите «+», чтобы добавить ещё одну.',
+'f-subcategory':'Отметьте нужные подкатегории в этой строке.',
 'f-region':'Выберите регионы поиска. Минск без отмеченных районов включает весь город.',
 'f-area':'Ограничьте поиск городами или районами. Регион без отмеченных пунктов охватывается целиком.',
 'f-min':'Минимальная цена объявления в BYN. Оставьте пустым, если нижнего предела нет.',
