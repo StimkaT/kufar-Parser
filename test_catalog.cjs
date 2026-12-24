@@ -204,7 +204,24 @@ const assert=require('node:assert')
  assert(!$('#to-radar')&&$('#market-report').hidden)
  pick('mkt_personal_a');await tick()
  assert(d.body.classList.contains('inline-feed')&&!$('#market-report').hidden)
- click('[data-action="allRadar"]');await tick()
+ function checkToolbar(){
+  assert(!$('#radar main > .bar')&&!$('#radar [data-action="allRadar"]'))
+  assert(!$('#radar [data-id="В истории цен"]'))
+  assert.equal(d.querySelectorAll('#radar [data-action="reload"]').length,1)
+  assert($('#radar .toolbar [data-id="Компактно"] + [data-action="reload"]'))
+ }
+ checkToolbar()
+ click('#radar .toolbar [data-action="reload"]');await tick()
+ checkToolbar()
+ // Exercise combined data for the remaining scenarios without a public menu.
+ function combinedScope(){
+  const b=d.createElement('button')
+  b.dataset.action='allRadar'
+  $('#radar .toolbar').append(b)
+  b.click()
+  b.remove()
+ }
+ combinedScope();await tick()
  const example={id:'9999',title:'Дрель Makita HP1630, отличное состояние',identity:'full',retailQuery:'Makita HP1630',price:150}
  w.quotes.set(example.retailQuery,{price:400,offers:[],confidence:'средняя'})
  const priceCheck=w.testAssess(example)
@@ -432,13 +449,13 @@ const assert=require('node:assert')
  click('.filter-link[data-id="mkt_personal_a"]')
  assert($('#contents').textContent.includes('Lota'))
  assert(!$('#contents').textContent.includes('Lotb'))
- click('[data-action="allRadar"]')
+ combinedScope()
  assert($('#contents').textContent.includes('Lotb'))
  // Exercise the existing notification view without adding it back to the sidebar.
  const alertTab=d.createElement('button')
  alertTab.dataset.action='tab'
  alertTab.dataset.id='Уведомления'
- $('#radar .bar').append(alertTab)
+ $('#radar .toolbar').append(alertTab)
  alertTab.click()
  const notification='#contents button.alert-row[data-id="2"]'
  $(notification).focus()
@@ -450,7 +467,7 @@ const assert=require('node:assert')
   click('dialog[open] [data-action="close"]')
  }
  click('#radar [data-action="classic"]')
- click('[data-action="allRadar"]')
+ combinedScope()
  const dealCard=data.cards[1]
  let record=w.testAssess(dealCard).d
  const originalPrice=dealCard.price

@@ -730,12 +730,11 @@ const empty=t=>`<div class="blank">${esc(t)}</div>`
 const options=(items,selected)=>items.map(v=>`<option ${v===selected?'selected':''}>${esc(v)}</option>`).join('')
 function draw(){
  const active=rows.filter(visible), compare=rows.filter(r=>selected.has(r.id)&&visible(r)),deals=rows.filter(r=>r.d.stage)
- root.innerHTML=`<main><div class="bar"><button data-action="catalog" class="open-catalog">☰ Каталоги</button>${tab==='Радар'?'':'<h1>'+esc(tab)+'</h1>'}
- ${tab!=='Радар'?btn('classic','← К объявлениям'):''}
- <details><summary>Ещё</summary>
- ${btn('allRadar',allMarkets?'Вернуться к фильтру':'Все фильтры')}
- ${tab==='Радар'?btn('counter',historyGroup,historyGroup):''}</details>
- ${btn('reload','↻ Обновить')}</div><div id="contents"></div></main>`
+ const catalogButton='<button data-action="catalog" class="open-catalog">☰ Каталоги</button>'
+ const reloadButton=btn('reload','↻ Обновить')
+ const bar=tab==='Радар'?'':`<div class="bar">${catalogButton}<h1>${esc(tab)}</h1>
+ ${btn('classic','← К объявлениям')}${reloadButton}</div>`
+ root.innerHTML=`<main>${bar}<div id="contents"></div></main>`
  const out=$('#contents')
  const search=$('#query2')
  search.hidden=root.hidden||tab!=='Радар'
@@ -745,15 +744,16 @@ function draw(){
  if(tab==='Радар'&&progress){
   const summary=document.createElement('small')
   summary.textContent='Оценка всей базы · '+(progress.total-progress.left)+' из '+progress.total+' · Осталось '+progress.left+' · Невозможно оценить '+progress.unpriced+' · Ошибок '+progress.errors+(progress.left?(progress.minutes==null?' · Замер скорости':' · ≈ '+Math.max(1,progress.minutes)+' мин'):'')
-  out.parentElement.style.gridTemplateRows='auto auto minmax(0,1fr)'
+  summary.className='valuation-progress'
   out.before(summary)
  }
  if(tab==='Радар'){
+ if(!progress)out.parentElement.style.gridTemplateRows='minmax(0,1fr)'
  out.innerHTML=counters(active.filter(classMatch))+
  `<div class="pills">${groups.map(g=>btn('group',esc(g),g,g===group?'active':'')).join('')}</div>
- <div class="toolbar"><small id="found"></small><details class="class-picker">${classMenu()}</details><select id="sort2">${options(['По рейтингу','Сначала новые','С оценкой','Без оценки','По прибыли','Дешевле','Ближе','Личные интересы','По классу'],order)}</select>
+ <div class="toolbar">${catalogButton}<small id="found"></small><details class="class-picker">${classMenu()}</details><select id="sort2">${options(['По рейтингу','Сначала новые','С оценкой','Без оценки','По прибыли','Дешевле','Ближе','Личные интересы','По классу'],order)}</select>
  <button type="button" id="reverse-sort" aria-label="Обратная сортировка" title="Обратная сортировка" aria-pressed="${reverseOrder}">${reverseOrder?'↑':'↓'}</button>
- ${['Карточки','Таблица','Компактно'].map(v=>btn('view',v,v,v===view?'active':'')).join('')}</div><section id="items"></section>`
+ ${['Карточки','Таблица','Компактно'].map(v=>btn('view',v,v,v===view?'active':'')).join('')}${reloadButton}</div><section id="items"></section>`
  $('#query2').oninput=e=>{q=e.target.value;limit=40;renderList()}
  bindClasses()
  const direction=$('#reverse-sort'),sort=$('#sort2')
