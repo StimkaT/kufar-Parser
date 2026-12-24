@@ -41,9 +41,33 @@
 #radar .stats>div:nth-child(2) strong,.mint2,#radar .mint,#inspector a,#radar a{color:var(--accent)}
 :is(#radar,#inspector) :is(.toolbar,.pills,.actions,.line){display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #radar .pills button{border-radius:24px;padding:7px 12px}
-#radar .toolbar{margin:16px 0}
+#radar .toolbar{margin:12px 0;gap:6px;container-type:inline-size}
 #radar .toolbar small{margin-right:auto}
-#radar .toolbar select{width:auto;font-size:13px}
+#radar .toolbar .class-picker{padding:0;margin:0;background:transparent;overflow:visible}
+#radar .toolbar .class-picker summary{list-style:none;display:flex;align-items:center;gap:10px}
+#radar .toolbar summary::-webkit-details-marker{display:none}
+#radar .toolbar .class-picker summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+#radar .toolbar .class-picker[open] summary::after{transform:translateY(2px) rotate(225deg)}
+#radar .toolbar .class-menu{top:calc(100% + 5px);left:0;right:auto;box-sizing:border-box;max-width:90vw}
+#radar .toolbar .sort-controls{display:flex;align-items:center;gap:4px;max-width:100%;min-width:0}
+#radar .toolbar :is(.class-picker summary,#sort2,#reverse-sort,button){
+ box-sizing:border-box;height:36px;margin:0;padding:0 10px;border:1px solid #394b63;border-radius:8px;
+ font:600 13px/1.2 "Segoe UI",sans-serif;background:#1a273a;color:#e0eaf8;cursor:pointer;white-space:nowrap
+}
+#radar .toolbar #sort2{width:198px;min-width:0;color-scheme:dark}
+#radar .toolbar #reverse-sort{flex:0 0 36px;padding:0;font-size:18px;color:#83ebce}
+#radar .toolbar :is(button,summary,#sort2):hover{background:#263951;border-color:#58708c}
+#radar .toolbar :is(button.active,.class-picker[open] summary,#sort2:focus-visible){background:#173d3a;color:#8ef4d4;border-color:#4bc7ab}
+#sort2 option{background:#172336;color:#e0eaf8}
+#sort2 option:checked,#sort2 option:hover{background:#204e49;color:#95ffdf}
+@supports (appearance:base-select){
+ #sort2,#sort2::picker(select){appearance:base-select}
+ #radar .toolbar #sort2{align-items:center}
+ #sort2::picker(select){margin-block:4px;border:1px solid #40536b;border-radius:10px;background:#172336;padding:4px;box-shadow:0 10px 24px #0006;color-scheme:dark}
+ #sort2 option{padding:8px;border-radius:6px;font:600 13px "Segoe UI",sans-serif}
+}
+@container (max-width:950px){#radar .toolbar #found{flex-basis:100%}}
+@container (max-width:430px){#radar .toolbar .sort-controls{flex-basis:100%}#radar .toolbar #sort2{flex:1}}
 #radar .tiles{display:grid;gap:15px;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr))}
 #radar article{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:15px;background:var(--tile);min-width:0}
 #radar article.new{border-top:2px solid #5885b6}

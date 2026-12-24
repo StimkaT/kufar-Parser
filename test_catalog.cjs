@@ -171,7 +171,7 @@ const assert=require('node:assert')
   }
  }
  w.localStorage.radarAlerts=JSON.stringify([{id:'2',msg:'Похожее фото · Lotb',time:123}])
- w.eval(fs.readFileSync('radar.js','utf8').replace('function assess(r){','window.ratingDefaults=ratingDefaults; window.testAssess=assess; window.refreshRadarForTest=()=>{recalc();renderList()}; window.quotes=quotes; function assess(r){'))
+ w.eval(fs.readFileSync('radar.js','utf8').replace('function assess(r){','window.testRanked=ranked; window.testSavedSort=savedSort; window.ratingDefaults=ratingDefaults; window.testAssess=assess; window.refreshRadarForTest=()=>{recalc();renderList()}; window.quotes=quotes; function assess(r){'))
  const tick=()=>new Promise(r=>setTimeout(r,25))
  await tick()
  
@@ -290,17 +290,17 @@ const assert=require('node:assert')
  assert.equal(data.records['1'].offerReview.decision,'Невыгодно')
  assert.equal(data.records['1'].offerReview.snapshot.verdict,null)
  const chooseVote=value=>{
-  const sort=$('#sort2')
+  const sort=$('#catalog-review')
   sort.value=value
   sort.dispatchEvent(new w.Event('change'))
  }
- chooseVote('С оценкой')
+ chooseVote('rated')
  assert($('#items [data-row="1"]'))
  assert(!$('#items [data-row="2"]'))
- chooseVote('Без оценки')
+ chooseVote('pending')
  assert(!$('#items [data-row="1"]'))
  assert($('#items [data-row="2"]'))
- chooseVote('По рейтингу')
+ chooseVote('')
  const cardUrl=$('#items article[data-row="1"] .k-lot-url a')
  assert.equal(cardUrl.href,'https://www.kufar.by/item/1')
  let copiedUrl
@@ -345,14 +345,24 @@ const assert=require('node:assert')
  assert($('#items .product-tag.generic'))
  click('.class-picker summary')
  assert.equal(w.testAssess({id:'100',title:'Bosch GSR 18',identity:'full',price:100,estimate:{median:255,low:255,confidence:'низкая'}}).score,79)
- sort.value='Дешевле'
- sort.dispatchEvent(new w.Event('change'))
- click('#reverse-sort')
- assert.equal(sort.selectedOptions[0].textContent,'Дороже')
- assert.equal($('#reverse-sort').getAttribute('aria-pressed'),'true')
- click('#reverse-sort')
- assert.equal(sort.selectedOptions[0].textContent,'Дешевле')
- sort.value='По рейтингу'
+ assert.equal(sort.options.length,8)
+ const lo={score:0,posted:1,d:{km:'0'},price:2,gain:-3,roi:-5,localScore:-1,productClass:'generic'}
+ const hi={score:70,posted:2,d:{km:'12'},price:4,gain:2,roi:7,localScore:1,productClass:'pro'}
+ const absent={d:{km:''},productClass:'unknown',score:null}
+ for(const option of sort.options){
+  const key=option.textContent
+  sort.value=key
+  sort.dispatchEvent(new w.Event('change'))
+  for(let i=0;i<2;i++){
+   const asc=$('#reverse-sort').textContent==='↑'
+   assert.equal(sort.selectedOptions[0].textContent,key)
+   assert.deepEqual([...w.testSavedSort()],[key,asc])
+   assert.deepEqual(w.testRanked([absent,lo,hi],key,asc),asc?[lo,hi,absent]:[hi,lo,absent])
+   click('#reverse-sort')
+   assert.notEqual($('#reverse-sort').textContent,asc?'↑':'↓')
+  }
+ }
+ sort.value='По оценке'
  sort.dispatchEvent(new w.Event('change'))
  pick('a');await tick()
  assert($('#radar').hidden)

@@ -11,8 +11,45 @@ const defaults={cost:0,profit:100,radius:30,roi:0,threshold:70,discount:15,budge
 const stages=['Наблюдаю','Написал','Торг','Договорились','Куплено','Подготовка','На продаже','Продано','Упущено']
 const reasons=['Слишком дорого','Неликвидный товар','Сломано','Не та модель','Неполный комплект','Подозрительное объявление','Не интересует категория','Далеко ехать','Профессиональный продавец']
 const groups=['Все','Новые','Выгодные','Снижение цены','Быстрые','Ниже рынка','Под ремонт','Залежались','Рядом','Комплекты','Моя цена','Повторы']
-let reverseOrder=localStorage.radarReverse==='1'
-let db,opts={},rows=[],records={},tab='Радар',group='Все',view=localStorage.radarView||'Карточки',order=localStorage.radarOrder||'По рейтингу',q='',focusId='',limit=40,busy=false,selected=new Set(),seen=new Set(JSON.parse(localStorage.radarSeen||'[]')),alerts=JSON.parse(localStorage.radarAlerts||'[]'),names={},cursor=0
+const sortModes={
+ 'По оценке':[r=>r.score,'Сначала высокие баллы','Сначала низкие баллы'],
+ 'По новизне':[r=>r.posted>0?r.posted:null,'Сначала новые','Сначала старые'],
+ 'По удалённости':[r=>r.d.km,'Сначала дальние','Сначала ближайшие'],
+ 'По цене':[r=>r.price,'Сначала дорогие','Сначала дешёвые'],
+ 'По прибыли':[r=>r.gain,'Сначала большая прибыль','Сначала меньшая прибыль'],
+ 'По доходности':[r=>r.roi,'Сначала высокая доходность','Сначала низкая доходность'],
+ 'По личным интересам':[r=>r.localScore,'Сначала больше сходства','Сначала меньше сходства'],
+ 'По классу':[r=>classKeys.includes(r.productClass)&&r.productClass!=='unknown'?-classKeys.indexOf(r.productClass):null,'Сначала профессиональные','Сначала реплики']
+}
+function savedSort(){
+ const old=localStorage.radarOrder
+ const legacy=new Map([['По рейтингу','По оценке'],['Сначала новые','По новизне'],['Ближе','По удалённости'],['Дешевле','По цене'],['Личные интересы','По личным интересам']])
+ const reverse=localStorage.radarReverse==='1'
+ if(old==='С оценкой'||old==='Без оценки'){
+  const filter=$('#catalog-review')
+  if(filter)filter.value=(old==='С оценкой')!==reverse?'rated':'pending'
+  localStorage.radarOrder='По новизне'
+  localStorage.radarReverse='0'
+  return ['По новизне',false]
+ }
+ return [Object.hasOwn(sortModes,old)?old:legacy.get(old)||'По оценке',reverse!==['Дешевле','Ближе'].includes(old)]
+}
+let [order,reverseOrder]=savedSort()
+function ranked(items,key,ascending){
+ const read=sortModes[key][0]
+ const metric=r=>{
+  const raw=read(r)
+  if(raw==null||String(raw).trim()==='')return null
+  const n=Number(raw)
+  return Number.isFinite(n)?n:null
+ }
+ return items.sort((a,b)=>{
+  const x=metric(a),y=metric(b)
+  if((x==null)!==(y==null))return x==null?1:-1
+  return (ascending?x-y:y-x)||(b.posted||0)-(a.posted||0)
+ })
+}
+let db,opts={},rows=[],records={},tab='Радар',group='Все',view=localStorage.radarView||'Карточки',q='',focusId='',limit=40,busy=false,selected=new Set(),seen=new Set(JSON.parse(localStorage.radarSeen||'[]')),alerts=JSON.parse(localStorage.radarAlerts||'[]'),names={},cursor=0
 let full, scopeIds=[], scopeTitle='', scopeKey='', allowed=new Set()
 function projectRadar(){
  if(typeof lotAnalytics!=='undefined')lotAnalytics.sync(full)
@@ -751,34 +788,39 @@ function draw(){
  if(!progress)out.parentElement.style.gridTemplateRows='minmax(0,1fr)'
  out.innerHTML=counters(active.filter(classMatch))+
  `<div class="pills">${groups.map(g=>btn('group',esc(g),g,g===group?'active':'')).join('')}</div>
- <div class="toolbar">${catalogButton}<small id="found"></small><details class="class-picker">${classMenu()}</details><select id="sort2">${options(['По рейтингу','Сначала новые','С оценкой','Без оценки','По прибыли','Дешевле','Ближе','Личные интересы','По классу'],order)}</select>
- <button type="button" id="reverse-sort" aria-label="Обратная сортировка" title="Обратная сортировка" aria-pressed="${reverseOrder}">${reverseOrder?'↑':'↓'}</button>
+ <div class="toolbar">${catalogButton}<small id="found"></small><details class="class-picker">${classMenu()}</details><div class="sort-controls"><select id="sort2" aria-label="Сортировка">${options(Object.keys(sortModes),order)}</select>
+ <button type="button" id="reverse-sort"></button></div>
  ${['Карточки','Таблица','Компактно'].map(v=>btn('view',v,v,v===view?'active':'')).join('')}${reloadButton}</div><section id="items"></section>`
  $('#query2').oninput=e=>{q=e.target.value;limit=40;renderList()}
  bindClasses()
  const direction=$('#reverse-sort'),sort=$('#sort2')
- const reversedLabels={'С оценкой':'Без оценки','Без оценки':'С оценкой','По классу':'По классу ↑','По рейтингу':'Низкий рейтинг','Сначала новые':'Сначала старые','По прибыли':'Меньше прибыль','Дешевле':'Дороже','Ближе':'Дальше','Личные интересы':'Меньше сходства'}
  function syncDirection(){
-  for(const option of sort.options){
-   if(!option.hasAttribute('value'))option.value=option.textContent
-   option.textContent=reverseOrder?reversedLabels[option.value]:option.value
-  }
+  const mode=sortModes[order]
+  direction.title=mode[reverseOrder?2:1]+'. Нажмите, чтобы изменить порядок'
+  direction.setAttribute('aria-label',direction.title)
   direction.setAttribute('aria-pressed',String(reverseOrder))
-  const ascending=['Дешевле','Ближе'].includes(order)!==reverseOrder
-  direction.textContent=ascending?'↑':'↓'
+  direction.textContent=reverseOrder?'↑':'↓'
  }
- syncDirection()
- sort.onchange=e=>{order=e.target.value;localStorage.radarOrder=order;syncDirection();limit=40;renderList()}
- direction.onclick=()=>{
-  reverseOrder=!reverseOrder
+ function applySort(){
+  localStorage.radarOrder=order
   localStorage.radarReverse=reverseOrder?'1':'0'
   syncDirection()
   limit=40
   renderList()
  }
+ syncDirection()
+ sort.onchange=()=>{
+  order=sort.value
+  reverseOrder=['По цене','По удалённости'].includes(order)
+  applySort()
+ }
+ direction.onclick=()=>{
+  reverseOrder=!reverseOrder
+  applySort()
+ }
  if(group===historyGroup){
   $('#query2').placeholder='Поиск по названию или ID в истории'
-  for(const el of out.querySelectorAll('.class-picker,#sort2,#reverse-sort,[data-action="view"]'))el.hidden=true
+  for(const el of out.querySelectorAll('.class-picker,.sort-controls,[data-action="view"]'))el.hidden=true
  }
  renderList()
  }else if(tab==='Сравнение')out.innerHTML=compare.length?`${table(compare)}<p>Для расчёта цены конкретного лота выберите сопоставимые товары по модели, состоянию и комплекту.</p>`+compare.map(r=>`<div class="line">${esc(r.title)} ${btn('use','Остальные как аналоги',r.id)}${btn('compare','Убрать',r.id)}</div>`).join(''):empty('Отметьте «+ Сравнить» на карточках Радара.')
@@ -796,25 +838,12 @@ $('#ai-toggle').onclick=e=>{
 function renderList(){
  for(const el of root.querySelectorAll('.counter'))el.setAttribute('aria-pressed',String(group===el.dataset.id&&!q.trim()))
  if(group===historyGroup)return renderHistory()
- const byReview=order==='С оценкой'||order==='Без оценки'
  const reviewed=new Set()
- const vals=r=>({'По классу':-classKeys.indexOf(r.productClass||'unknown'),'По рейтингу':r.score,'По прибыли':r.gain,'Сначала новые':r.posted,'Дешевле':r.price?-r.price:null,'Ближе':r.d.km?-num(r.d.km):null,'Личные интересы':r.localScore}[order]??-Infinity)
  const review=$('#catalog-review')?.value
  const list=rows.filter(r=>visible(r)&&(!review||!!decisionText(r.d.offerReview)===(review==="rated"))&&classMatch(r)&&r.tags.includes(group)&&[r.title,r.place,r.id].join(' ').toLowerCase().includes(q.trim().toLowerCase()))
  for(const r of list)if(decisionText(r.d.offerReview))reviewed.add(r.id)
  const waiting=list.length-reviewed.size
- if(byReview)for(let i=list.length-1;i>=0;i--)if(reviewed.has(list[i].id)!==((order==='С оценкой')!==reverseOrder))list.splice(i,1)
- list.sort((a,b)=>{
-  if(byReview){
-   return b.posted-a.posted
-
-
-
-  }
-  const x=vals(a),y=vals(b)
-  if(Number.isFinite(x)!==Number.isFinite(y))return Number.isFinite(x)?-1:1
-  return (reverseOrder?-1:1)*(y-x||b.posted-a.posted)
- })
+ ranked(list,order,reverseOrder)
  $('#found').textContent=list.length+' лотов · BYN · С оценкой: '+reviewed.size+' · Без оценки: '+waiting
  $('#found').title='Счётчики учитывают оценённые лоты и все остальные предложения в текущей выдаче'
  offerQueue=list.map(x=>x.id)
@@ -2035,7 +2064,7 @@ const ids = {
 'lot-record':'Начать или остановить запись голосовой заметки. Запись сохраняется локально в MP3.',
 'lot-save':'Сохранить текст и вложения комментария на этом ПК.',
 'query2':'Поиск по части названия, месту или номеру лота в выбранной подборке.',
-'sort2':'Изменить порядок объявлений. «Личные интересы» учитывают сходство с избранным и ЧС.',
+'sort2':'Оценка — балл Радара. Доходность — прибыль в процентах от затрат. Личные интересы учитывают сходство с избранным и чёрным списком.',
 'receipt':'Прикрепить фото чека к сделке. Файл сохраняется сразу, до 12 МБ и 24 мегапикселей.',
 'draft':'Текст увидит продавец после отправки с подтверждением. Шаблон заменяет текущий текст.',
 'load-live':'Итоги за последние 60 минут и скорость запросов карточек. При ответах 429 пауза увеличивается.',
