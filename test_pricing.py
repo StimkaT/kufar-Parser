@@ -38,4 +38,4 @@ class AssessmentTests(unittest.IsolatedAsyncioTestCase):
             await retail.lookup('Makita HP1620')
             source.assert_not_called()
             await retail.lookup('Makita HP1620',refresh=True)
-            self.assertEqual(source.call_count,len(retail.SITES))
+            self.assertEqual(source.call_count,len(retail.SITES)*(1+len(retail.variants('Makita HP1620'))))

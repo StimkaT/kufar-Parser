@@ -21,6 +21,7 @@ def profile(row, record):
     wheel = re.search(r'\br\s?(\d{2})\b', text) if 'диск' in title else None
     part = bool(re.search(r'^(?:б/у\s+|нов\w+\s+)?(?:запчаст\w*|на запчасти|щ[её]тки|ротор|статор|якорь|патрон|корпус|сопло|редуктор|капучинатор|акб|зарядное устройство|кейс|бак для|насадка)\b', title)
                 or re.search(r'(?:продам|прода[её]тся|только) (?:запчасти|корпус|патрон|щ[её]тки|ротор|сопло)\b|по запчастям|в разборе|указана только за .*дуги', text))
+    part = part or bool(retail.PART_TITLE.search(title))
     kind = 'part' if part else ('wheel'+wheel[1] if wheel else '')
     if not part and 'кофе' in text:
         kind = 'coffee'
@@ -54,6 +55,11 @@ def profile(row, record):
         m = re.search(r'\b([a-z]{2,5}\d{3,5}[a-z]?)\s+(makita|bosch|metabo)\b', title)
         if m:
             query = m[2].title()+' '+m[1].upper()
+    if (re.search(r'\b(?:на запасные части|на з/?ч)\b',text)
+            or re.match(r'^(?:двигатель|мотор|подошва|шток|штанга|тарелка) для\b',title)
+            or re.match(r'^(?:зарядн\w*|батарея|аккумуляторы?)\b',title)):
+        kind='part'
+        query=None
     return dict(kind=kind, bare=bare, missing=missing, broken=broken, doubtful=doubtful,
                 obsolete=obsolete, query=query, reviewed=bool(note))
 

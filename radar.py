@@ -763,6 +763,19 @@ def dashboard():
                       if r.get('status') in ('sold','removed','expired','absent')}
         active_liked={uid:r['checked'] for uid,r in cards.items()
                       if r.get('liked') and r.get('status')=='active' and r.get('checked')}
+        import historical_prices
+        historical_prices.enrich(historical_prices.archived(db,cards,blocked,now),scoped,blocked,now)
+        import model_evidence
+        for uid,row in scoped.items():
+            entry=records.get(uid,{})
+            if row.get('retailQuery') or entry.get('retailModel') or entry.get('model') or entry.get('forecast') or entry.get('analogs'):
+                continue
+            if ((row.get('market') or {}).get('current') or {}).get('low'):continue
+            if row['estimate'].get('low') and not row['estimate'].get('preliminary'):continue
+            candidate=model_evidence.resolve(row)
+            if candidate:
+                row['retailQuery']=row['pricing']['query']=candidate
+                row['identity']='full'
         progress=aq.plan(inputs,scoped,records,publish=aq.running,limits=limits)
         valuation_counts = filter_valuations(scoped, memberships, limits)
         for uid,row in cards.items():

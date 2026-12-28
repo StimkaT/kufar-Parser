@@ -32,7 +32,7 @@ class ScopeTests(unittest.IsolatedAsyncioTestCase):
         memberships, limits = scope.select(cards, {'e':{'stage':'Куплено'}}, {'f':''}, now)
         self.assertEqual(set(limits), {'a','g'})
         self.assertEqual(radar.filter_valuations(cards,memberships,limits),
-                         {k:dict(total=n,done=n,recent=1,processed=n,manual=0,unpriced=0,
+                         {k:dict(total=n,done=n,recent=1,processed=n,manual=0,unpriced=0,preliminary=0,
                                  left=0,refreshing=0,errors=0) for k,n in [('a',2),('b',1)]})
 
     def test_existing_backlog_and_expiry(self):

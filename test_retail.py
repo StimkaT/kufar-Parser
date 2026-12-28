@@ -81,7 +81,7 @@ class RetailTests(unittest.TestCase):
 
     def test_sources(self):
         async def fake(client,host,query):
-            return dict(price={'catalog.onliner.by':255,'shop.by':255,'www.21vek.by':275.88,'7745.by':316}[host])
+            return dict(price={'catalog.onliner.by':255,'shop.by':255,'www.21vek.by':275.88,'7745.by':316,'www.amd.by':265.44,'1k.by':265.44}[host])
         with patch.object(retail,'source',fake),patch.object(retail,'_cache',{}):
             result=asyncio.run(retail.lookup('Makita HP1630'))
             self.assertEqual(result['price'],265.44)

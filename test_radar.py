@@ -19,8 +19,8 @@ class Pricing(unittest.TestCase):
         sources = {i: ['a'] for i in cards}
         sources[0] = ['a', 'a', 'b']
         self.assertEqual(radar.filter_valuations(cards, sources),
-                         {'a':dict(total=6,done=2,processed=4,manual=1,unpriced=1,left=2,errors=1,refreshing=0,recent=0),
-                          'b':dict(total=1,done=1,processed=1,manual=0,unpriced=0,left=0,errors=0,refreshing=0,recent=0)})
+                         {'a':dict(total=6,done=2,processed=4,manual=1,unpriced=1,preliminary=0,left=2,errors=1,refreshing=0,recent=0),
+                          'b':dict(total=1,done=1,processed=1,manual=0,unpriced=0,preliminary=0,left=0,errors=0,refreshing=0,recent=0)})
 
     def test_comparables(self):
         sig=radar.signature
