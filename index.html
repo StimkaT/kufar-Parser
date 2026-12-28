@@ -163,6 +163,10 @@ body.rail-off{padding-left:24px;max-width:1800px}
 #tabs .ai-progress{display:block;font:600 11px/16px system-ui;font-variant-numeric:tabular-nums;margin-top:3px;color:#c1d0e7;white-space:normal;overflow-wrap:anywhere}
 #tabs .ai-progress i{display:block;margin-top:3px;height:4px;background:#ffffff24;border-radius:4px;overflow:hidden}
 #tabs .ai-progress i::before{content:"";display:block;width:var(--evaluated,0%);height:100%;background:#58dfbd;border-radius:inherit;transition:width .3s ease}
+#tabs .ai-progress i:first-of-type::before{width:var(--processed,0%);background:#69baff}
+#tabs .ai-progress span{display:block}
+#tabs .ai-progress i{margin:2px 0 4px}
+#tabs .ai-progress span:last-child{color:#aabed6;font-weight:400}
 @media(prefers-reduced-motion:reduce){#tabs .ai-progress i::before{transition:none}}
 #tabs .unread{display:inline-flex;flex:none;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:20px;background:#d92d49;color:#fff;font:bold 11px/1 system-ui;font-variant-numeric:tabular-nums;box-shadow:0 1px 4px #090e1980;position:relative;top:-5px}
 #tabs .folder-title:has(.unread),#tabs .filter-link:has(.unread){gap:4px}
@@ -1126,7 +1130,7 @@ body.market-mode #grid,body.market-mode #radar{box-sizing:border-box;padding-rig
 </dialog>
 <script src="/traffic.js?v=sweep3"></script>
 <script src="/analytics.js?v=perf6"></script>
-<script src="/sidebar.js?v=buy72"></script><script>try{window.KUFAR_FIELDS=__KUFAR_FIELDS__;window.KUFAR_CODES=__KUFAR_CODES__}catch{window.KUFAR_FIELDS={};window.KUFAR_CODES={}}const CATEGORY_TREE=__CATEGORY_TREE__;const REGION_DATA=__REGION_DATA__;</script><script src="/app.js?v=ai7"></script>
+<script src="/sidebar.js?v=progress30"></script><script>try{window.KUFAR_FIELDS=__KUFAR_FIELDS__;window.KUFAR_CODES=__KUFAR_CODES__}catch{window.KUFAR_FIELDS={};window.KUFAR_CODES={}}const CATEGORY_TREE=__CATEGORY_TREE__;const REGION_DATA=__REGION_DATA__;</script><script src="/app.js?v=ai7"></script>
 <div id="radar" hidden></div>
 <dialog id="filter-options" aria-labelledby="filter-options-title">
  <div class="bar"><h2 id="filter-options-title">Параметры фильтра</h2><button type="button" aria-label="Закрыть" autofocus>✕</button></div>
@@ -1184,9 +1188,9 @@ body.market-mode #grid,body.market-mode #radar{box-sizing:border-box;padding-rig
 <div class="factory-row"><button type="submit">Сохранить</button><button type="button" id="factory-back">Назад</button></div>
 </form>
 </dialog>
-<script src="/radar.js?v=buy72"></script>
+<script src="/radar.js?v=progress30"></script>
 <link rel="stylesheet" href="/training.css?v=offers2">
 <dialog id="ai-hub" aria-labelledby="ai-title"></dialog>
-<script src="/training.js?v=photos4"></script>
+<script src="/training.js?v=progress30"></script>
 <script src="/photo-ocr.js?v=deal1"></script>
 </body></html>

@@ -201,7 +201,7 @@ function retailEstimate(r,d,opts,text){
  const query=d.retailModel||r.retailQuery
  const latest=quotes.get(query)
  const cached=query===r.retailQuery?r.autoQuote:null
- const quote=cached&&(!latest||latest.at<cached.at)?cached:latest?.price&&now()-latest.at>=43200?null:latest
+ const quote=cached&&(!latest||latest.error||latest.at<=cached.at)?cached:latest
  const info=r.ai?.facts||{}
  const description=[text,r.vision?.grade,info.Состояние,info.состояние,info.Комплектация,r.ocr_confirmed?.Состояние].join(' ').toLowerCase()
  const defects=String(info.Дефекты||'').trim().toLowerCase()
@@ -230,7 +230,7 @@ function retailInfo(r){
  const hints=badge+why+(reasons.length?'<small>'+esc(reasons.join(' · '))+'</small>':'')
  if(!x)return hints
  const q=x.quote
- const note=r.valuation==='Оценено по Kufar'&&!q?'Используется цена аналогов':q?`Новый · ${money(x.ceiling)} · −${x.discount}% · ${esc(x.condition)}<br>По магазинам · ${money(x.price)} · достоверность ${r.uncertain?'низкая':x.confidence}<br>${q.offers.map(o=>`<a target="_blank" rel="noopener noreferrer" href="${esc(o.url)}">${esc(o.host)} · ${money(o.price)}</a>`).join(' · ')}`:
+ const note=r.valuation==='Оценено по Kufar'&&!q?'Используется цена аналогов':q?`Проверено ${new Date(q.at*1000).toLocaleDateString("ru-RU")}${r.refreshError?" · обновление не удалось, повторим":r.refreshDue?" · обновляем цену":""}<br>Новый · ${money(x.ceiling)} · −${x.discount}% · ${esc(x.condition)}<br>По магазинам · ${money(x.price)} · достоверность ${r.uncertain?'низкая':x.confidence}<br>${q.offers.map(o=>`<a target="_blank" rel="noopener noreferrer" href="${esc(o.url)}">${esc(o.host)} · ${money(o.price)}</a>`).join(' · ')}`:
  r.valuation==='Невозможно оценить'?'Нет подтверждённой цены':r.valuation==='Ошибка оценки'||quotes.get(x.query)?.error?'Повторим автоматически':!x.query?'Точная модель не определена':quotes.get(x.query)?.error?'Поиск недоступен':quotes.has(x.query)?'Нет цены точной модели':'Проверяем цены…'
  const verdict=r.score==null?'Недостаточно данных':r.potential||r.needsCheck?'Под вопросом':r.hot?'Выгодно':'Невыгодно'
  const action=r.count>=3?'':btn('externalPrice','Оценить по другим ресурсам',r.id)
@@ -282,7 +282,7 @@ async function requestRetail(){
   const query=rows.find(r=>r.id===el.dataset.retail)?.retail?.query
   if(!query||awaitingQuotes.has(query))continue
   const hit=quotes.get(query)
-  if(hit&&now()-hit.at<(hit.price?43200:hit.error?120:1800))continue
+  if(hit&&now()-hit.at<(hit.price?30*days:hit.error?120:7*days))continue
   pending.push(query)
  }
  if(!pending.length)return
@@ -821,7 +821,7 @@ function draw(){
  const progress=db.valuationProgress
  if(tab==='Радар'&&progress){
   const summary=document.createElement('small')
-  summary.textContent='ИИ · Для покупки и снятые менее 72 ч назад · Оценено '+(progress.done??(progress.total-progress.left))+' из '+progress.total+' · Осталось '+progress.left+' · Невозможно оценить '+progress.unpriced+' · Ошибок '+progress.errors+(progress.left?(progress.minutes==null?' · Замер скорости':' · ≈ '+Math.max(1,progress.minutes)+' мин'):'')
+  summary.textContent='ИИ · Для покупки и снятые менее 72 ч назад · Обработано '+(progress.processed??(progress.total-progress.left))+' из '+progress.total+' · Успешно оценено '+(progress.done??(progress.total-progress.left))+' из '+progress.total+' · Осталось '+progress.left+' · Невозможно оценить '+progress.unpriced+' · Вручную '+(progress.manual||0)+' · Обновление цен '+(progress.refreshing||0)+' · Ошибок '+progress.errors+(progress.left?(progress.minutes==null?' · Замер скорости':' · ≈ '+Math.max(1,progress.minutes)+' мин'):'')
   summary.className='valuation-progress'
   out.before(summary)
  }

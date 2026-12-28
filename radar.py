@@ -487,20 +487,18 @@ def _pricing(item, facts, record):
     return _price_inputs(item['title'],(item.get('text') or '')[:2400],item.get('productClass'),sources).copy()
 
 def filter_valuations(cards, memberships, limits=None):
-    counts = {}
+    groups = {}
+    recent = {}
     for uid, sources in memberships.items():
-        # Only the scoped queue contributes to filter progress.
-        status = cards[uid].get('valuation')
-        if not status:
+        row = cards[uid]
+        if not row.get('valuation'):
             continue
         for source in set(sources):
-            count = counts.setdefault(source, dict(done=0, total=0))
-            count['total'] += 1
+            groups.setdefault(source, []).append(row)
             if limits and limits.get(uid):
-                count['recent'] = count.get('recent', 0) + 1
-            if status in (autoquote.MARKET, autoquote.STORE):
-                count['done'] += 1
-    return counts
+                recent[source] = recent.get(source, 0) + 1
+    return {source: dict(autoquote.summary(rows), recent=recent.get(source, 0))
+            for source, rows in groups.items()}
 
 
 def dashboard():

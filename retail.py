@@ -210,6 +210,10 @@ async def source(client,host,query):
 
 _locks=[asyncio.Lock() for _ in range(16)]
 _cache={}
+def quote_ttl(result):
+    return (30 if result.get('price') else 7) * 86400
+
+
 async def lookup(query, *, refresh=False):
     query = normalize_query(query)
     if not query:
@@ -217,7 +221,7 @@ async def lookup(query, *, refresh=False):
     key=query.lower()
     async with _locks[hash(key)%len(_locks)]:
         cached=_cache.get(key)
-        if cached and (not refresh or time.time()-cached['at']<10) and time.time()-cached['at']<(43200 if cached['offers'] else 1800):
+        if cached and (not refresh or time.time()-cached['at']<10) and time.time()-cached['at']<quote_ttl(cached):
             return cached
         async with httpx.AsyncClient() as client:
             offers=await asyncio.gather(*(source(client,h,query) for h in SITES))

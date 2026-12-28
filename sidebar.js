@@ -122,7 +122,7 @@ const sidebarUI = (() => {
     const active = profile === f.profile;
     const link = `<button class="filter-link ${active?'active':''}" data-id="${id}"
       draggable="${!test && !marketUI.isMarket(f.profile)}" title="${attrEsc(f.name)}" aria-current="${active}">
-      ${test?'◇':'<i class="light"></i>'}<span class="name"><span class="filter-title">${esc(f.name)}</span>${test?'':'<small class="ai-progress"><span>ИИ — / —</span><i aria-hidden="true"></i></small>'}</span>
+      ${test?'◇':'<i class="light"></i>'}<span class="name"><span class="filter-title">${esc(f.name)}</span>${test?'':'<small class="ai-progress"><span>Обработано ИИ —</span><i aria-hidden="true"></i><span>Успешно оценено —</span><i aria-hidden="true"></i><span>Осталось —</span></small>'}</span>
       ${test?'':`<span data-count-for="${id}" aria-label="${attrEsc(window.sidebarHint?.(f.profile)??'')}">${window.sidebarCount?.(f.profile)??'0/0'}</span>`}</button>`;
     if (test) return link;
     const label = attrEsc(f.name);
@@ -222,12 +222,18 @@ const sidebarUI = (() => {
   function paintProgress() {
     for (const bar of nav.querySelectorAll('.ai-progress')) {
       const id = bar.closest('.filter-link').dataset.id;
-      const {done, total} = valuations?.[id] || {done:0, total:0};
-      const ratio = total ? Math.min(1, done / total) : 0;
-      const percent = ratio === 1 ? 100 : Math.floor(ratio * 100);
-      const label = valuations ? `ИИ ${done} / ${total} · ${percent}%` : 'ИИ — / —';
-      if (bar.firstElementChild.textContent !== label) bar.firstElementChild.textContent = label;
-      bar.style.setProperty('--evaluated', (ratio * 100) + '%');
+      const stats = valuations?.[id] || {};
+      const {done=0, total=0, processed=done, left=total-processed} = stats;
+      const percent = n => total ? Math.floor(100*n/total) : 0;
+      const labels = bar.querySelectorAll('span');
+      const set = (i, label) => {
+        if (labels[i].textContent !== label) labels[i].textContent = label;
+      };
+      set(0, valuations ? `Обработано ИИ ${processed}/${total} · ${percent(processed)}%` : 'Обработано ИИ —');
+      set(1, valuations ? `Успешно оценено ${done}/${total} · ${percent(done)}%` : 'Успешно оценено —');
+      set(2, valuations ? `Осталось обработать — ${left}` : 'Осталось —');
+      bar.style.setProperty('--processed', (total ? 100*processed/total : 0) + '%');
+      bar.style.setProperty('--evaluated', (total ? 100*done/total : 0) + '%');
     }
   }
 
@@ -250,11 +256,18 @@ const sidebarUI = (() => {
       if (Number.isFinite(stats.elapsed))
         lines.push('Длительность — ' + duration(stats.elapsed + (stats === timer ? elapsed : 0)));
     } else lines.push(checking ? 'Начинается проверка' : 'Данных о проверке пока нет');
-    const valuation = valuations?.[id];
+    const valuation = valuations && (valuations[id] || {total:0,done:0});
     if (valuation) {
       const recent = valuation.recent || 0;
       lines.push('Для покупки — ' + (valuation.total - recent),
-        'Сняты менее 72 ч назад — ' + recent, 'Оценено ИИ — ' + valuation.done + ' из ' + valuation.total);
+        'Сняты менее 72 ч назад — ' + recent, 'Всего — ' + valuation.total,
+        'Обработано — ' + (valuation.processed ?? valuation.done),
+        'Успешно оценено ИИ — ' + valuation.done,
+        'Ручная оценка — ' + (valuation.manual || 0),
+        'Невозможно оценить — ' + (valuation.unpriced || 0),
+        'Осталось обработать — ' + (valuation.left ?? valuation.total-valuation.done),
+        'Фоновое обновление цен — ' + (valuation.refreshing || 0),
+        'Ошибки — ' + (valuation.errors || 0));
     }
     if (statusKnown && !live.has(id)) lines.push('Поиск остановлен');
     else if (checking) {

@@ -19,6 +19,7 @@ DEFAULT=[15,20,25,30,45,65]
 SCHEMA="""CREATE TABLE IF NOT EXISTS results(uid TEXT PRIMARY KEY, status TEXT, query TEXT, minimum REAL);
 CREATE TABLE IF NOT EXISTS vision(uid TEXT PRIMARY KEY, rev TEXT, body TEXT);
 CREATE TABLE IF NOT EXISTS quotes(k TEXT PRIMARY KEY, body TEXT);
+CREATE TABLE IF NOT EXISTS valuation_input(uid TEXT PRIMARY KEY, rev TEXT, changed INTEGER);
 CREATE TABLE IF NOT EXISTS retries(k TEXT PRIMARY KEY, due REAL, tries INTEGER);"""
 
 def revision(row):
@@ -69,6 +70,16 @@ async def recognize(row,cpu,policy=None,mark=None):
         raise ValueError('incomplete photos')
     return dict(brand=brand,model=model,grade=data['grade'],source=model)
 
+def summary(rows):
+    counts=Counter(r['valuation'] for r in rows)
+    total=sum(counts.values())
+    left=sum(counts[k] for k in (WAIT,ERROR,PHOTO,LOOK))
+    return dict(total=total,done=counts[MARKET]+counts[STORE],processed=total-left,
+                manual=counts['Ручная оценка'],unpriced=counts[NONE],left=left,
+                refreshing=sum(bool(r.get('refreshDue')) for r in rows),
+                errors=counts[ERROR]+sum(bool(r.get('refreshError')) for r in rows))
+
+
 class Queue:
     def __init__(self):
         self.jobs={}
@@ -97,12 +108,13 @@ class Queue:
             self_data={uid:(rev,json.loads(body)) for uid,rev,body in src.execute('SELECT * FROM vision')}
             quotes={k:json.loads(body) for k,body in src.execute('SELECT * FROM quotes')}
             retries=dict(src.execute('SELECT k,due FROM retries'))
+            previous={u:(rev,changed) for u,rev,changed in src.execute('SELECT * FROM valuation_input')}
         ml={uid:(created,json.loads(parsed) if parsed else None) for uid,created,parsed in db.execute('SELECT uid,created,parsed FROM ml_items')}
         for uid,row in cards.items():
             prior=self_data.get(uid)
             if prior and prior[0]==revision(row):
                 row['vision']=prior[1]
-        return path,quotes,retries,ml,ml_core.config(db)
+        return path,quotes,retries,ml,dict(ml_core.config(db),previous=previous)
 
     def apply(self,row,profile,record):
         manual=record.get('retailModel')
@@ -120,11 +132,15 @@ class Queue:
     def plan(self,inputs,cards,records,publish=True,*,limits=None):
         path,quotes,retries,ml,config=inputs
         jobs={}
-        stat=Counter()
+        revisions=[]
+        previous=config.get('previous',{})
+        evaluated=[]
         changes=[]
         now=time.time()
         for uid,row in cards.items():
             row.pop('valuation', None)
+            for field in ('autoQuote','refreshDue','refreshError'):
+                row.pop(field,None)
             if limits is not None:
                 if uid not in limits or (limits[uid] and limits[uid] <= now):
                     continue
@@ -136,6 +152,10 @@ class Queue:
             if not value.get('low'):
                 value=row.get('estimate') or {}
             created,parsed=ml.get(uid,(0,None))
+            rev=revision(row)+':'+key(query or '')
+            old_rev,changed=previous.get(uid,(None,False))
+            changed=bool(old_rev and (changed or old_rev!=rev))
+            quote=None
             job=None
             if d.get('forecast') or any(cards.get(k,{}).get('price') for k in (d.get('analogs') or [])):
                 status='Ручная оценка'
@@ -146,10 +166,10 @@ class Queue:
             elif query and retail.valid_query(query, manual=query == d.get('retailModel')):
                 k='q:'+key(query)
                 quote=quotes.get(k)
-                if quote and now-quote['at']<(43200 if quote.get('price') else 86400):
+                if quote:
                     row['autoQuote']=quote
                     status=STORE if quote.get('price') else NONE
-                else:
+                if not quote or now-quote['at']>=retail.quote_ttl(quote):
                     job=(k,query)
             elif config['enabled'] and row.get('photos') and not row.get('vision') and not d.get('retailModel'):
                 job=('v:'+uid+':'+revision(row),None)
@@ -159,31 +179,41 @@ class Queue:
                 status=NONE
             if job:
                 k,q=job
-                if k in self.active:
-                    status=LOOK if q else PHOTO
-                elif retries.get(k,0)>now:
-                    status=ERROR
+                active=k in self.active
+                failed=retries.get(k,0)>now
+                if quote:
+                    row['refreshDue']=True
+                    row['refreshError']=failed
                 else:
-                    status=WAIT
-                    # New arrivals first, then manual queries and purchasable inventory.
-                    priority=(created>now-1800,bool(d.get('retailModel')),bool(row.get('canBuy')),created,row.get('posted') or 0)
+                    status=(LOOK if q else PHOTO) if active else ERROR if failed else WAIT
+                if not active and not failed:
+                    withdrawn=bool(limits and limits.get(uid))
+                    new=not changed and created>now-1800
+                    tier=(2 if quote.get('price') else 1) if quote else (
+                        3 if withdrawn else 6 if new else 5 if changed else 4)
+                    priority=(tier,bool(d.get('retailModel')),created,row.get('posted') or 0)
                     if k not in jobs or priority>jobs[k][0]:
                         jobs[k]=(priority,path,uid,q,{f:row.get(f) for f in ('title','text','photos')},not config['gpu'])
             row['valuation']=status
-            stat[status]+=1
+            evaluated.append(row)
+            pending=int(changed and status in (WAIT,ERROR,PHOTO,LOOK))
+            if (old_rev,previous.get(uid,(None,0))[1])!=(rev,pending):
+                revisions.append((uid,rev,pending))
             ceiling=min((o['price'] for o in row.get('autoQuote',{}).get('offers',[]) if o.get('price')),default=None)
             changes.append((uid,status,query,ceiling))
         if publish:
             with closing(self.open(path)) as db,db:
+                db.executemany('INSERT OR REPLACE INTO valuation_input VALUES(?,?,?)',revisions)
                 old={t[0]:t for t in db.execute('SELECT * FROM results')}
                 db.executemany('INSERT OR REPLACE INTO results VALUES(?,?,?,?)',
                                [item for item in changes if old.get(item[0])!=item])
             self.limits=limits
             self.jobs=jobs
         recent=[s for s in self.times.copy() if now-s<1800]
-        left=sum(stat[k] for k in (WAIT,ERROR,PHOTO,LOOK))
+        stats=summary(evaluated)
+        left=stats['left']
         eta=round(left*(now-recent[0])/(len(recent)-1)/60) if left and len(recent)>=5 else None
-        return dict(done=stat[MARKET]+stat[STORE],total=sum(stat.values()),left=left,errors=stat[ERROR],unpriced=stat[NONE],minutes=eta)
+        return dict(stats,minutes=eta)
 
     async def process(self,k,task):
         _,path,uid,query,row,cpu=task
@@ -200,7 +230,7 @@ class Queue:
                     hit=db.execute('SELECT body FROM quotes WHERE k=?',(k,)).fetchone()
                     if hit:
                         cached=json.loads(hit[0])
-                        if time.time()-cached['at']<(43200 if cached.get('price') else 86400):
+                        if time.time()-cached['at']<retail.quote_ttl(cached):
                             return
                 elif db.execute('SELECT 1 FROM vision WHERE uid=? AND rev=?',(uid,revision(row))).fetchone():
                     return
@@ -270,7 +300,7 @@ class Queue:
                             # Extend the background gap only while LoRA is still requesting time.
                             for _ in range(6):
                                 if not gpu_runtime.fresh(gpu_runtime.AI/'lora-active',120):break
-                                if any(k.startswith('v:') and task[0][0] for k,task in self.jobs.items()):break
+                                if any(k.startswith('v:') and task[0][0]==6 for k,task in self.jobs.items()):break
                                 await asyncio.sleep(20)
                 except Exception:
                     logging.exception('Фоновая оценка')

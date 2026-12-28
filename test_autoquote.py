@@ -73,6 +73,53 @@ class Valuation(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.q.jobs),1)
         self.assertEqual(next(iter(self.q.jobs.values()))[2],'2')
 
+    async def test_persistent_refresh(self):
+        query='Makita 9404'
+        self.rec={'1':dict(retailModel=query)}
+        for days,price in [(30,350),(7,None)]:
+            now=1800000000
+            saved=dict(price=price,offers=[],at=now-days*86400)
+            self.q.remember(self.path,query,saved)
+            self.q=a.Queue()
+            with patch('autoquote.time.time',return_value=now-1):
+                self.assertEqual(self.prepare()['refreshing'],0)
+                self.assertFalse(self.q.jobs)
+            with patch('autoquote.time.time',return_value=now):
+                stats=self.prepare()
+                self.assertEqual((stats['processed'],stats['done'],stats['left'],stats['refreshing']),
+                                 (1,int(bool(price)),0,1))
+                k,t=next(iter(self.q.jobs.items()))
+                with patch.object(a.retail,'lookup',return_value=dict(error=True)):
+                    await self.q.process(k,t)
+                self.q=a.Queue()
+                self.rows['1']['price']=999
+                stats=self.prepare()
+                self.assertEqual((stats['errors'],stats['processed'],stats['left']),(1,1,0))
+                self.assertEqual(self.rows['1']['autoQuote'],saved)
+                self.assertFalse(self.q.jobs)
+            with patch('autoquote.time.time',return_value=now+200):
+                self.prepare()
+                with patch.object(a.retail,'lookup',return_value=dict(price=401,at=now+200,offers=[])):
+                    await self.q.process(k,t)
+                self.assertEqual(self.prepare()['refreshing'],0)
+                self.assertEqual(self.rows['1']['autoQuote']['price'],401)
+
+    async def test_priority_tiers(self):
+        now=time.time()
+        rows={str(i):dict(title='Drill', retailQuery='Makita HP163'+str(i)) for i in range(6)}
+        for i in (4,5):
+            self.q.remember(self.path,rows[str(i)]['retailQuery'],dict(price=350 if i==4 else None,at=0))
+        limits={k:0 for k in rows}
+        limits['3']=now+200
+        self.q.plan(self.q.inputs(self.db,self.path,rows,{}),rows,{},limits=limits)
+        rows['1']['title']='Updated drill'
+        self.db.execute("INSERT INTO ml_items(uid,created) VALUES('0',?)",(now,))
+        for _ in range(2):
+            self.q=a.Queue()
+            self.q.plan(self.q.inputs(self.db,self.path,rows,{}),rows,{},limits=limits)
+            self.assertEqual([t[2] for t in sorted(self.q.jobs.values(),reverse=True)],list('012345'))
+
+
     async def test_network_failure(self):
         with patch.object(a.retail,'source',return_value={'failed':'example'}),patch.object(a.retail,'_cache',{}):
             result=await a.retail.lookup('Makita 9404')
