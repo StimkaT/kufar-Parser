@@ -180,3 +180,9 @@ body.radar-mode:not(.rail-off) #radar{left:var(--rail-width)}
 #radar .price-history td:not(:first-child){white-space:nowrap}
 #radar .price-history td:first-child{min-width:170px;overflow-wrap:anywhere}
 #radar .toolbar [hidden]{display:none}
+#radar .stats .counter[data-id="Не удалось оценить"]{background:#33232e;border-color:#824352}
+#radar .stats .counter[data-id="Не удалось оценить"]:is(:hover,[aria-pressed=true]){background:#522634;border-color:#fa8493}
+#radar .stats .counter[data-id="Не удалось оценить"] :is(small,strong),#radar .valuation-reason{color:#ff9da7}
+#radar .reprice{font-size:20px;line-height:1;min-width:34px;min-height:34px}
+#radar .reprice:disabled span{display:inline-block;animation:radar-turn 1s linear infinite}
+@keyframes radar-turn{to{transform:rotate(360deg)}}

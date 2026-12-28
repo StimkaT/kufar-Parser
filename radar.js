@@ -55,7 +55,8 @@ function projectRadar(){
  if(typeof sidebarUI!=='undefined')sidebarUI.setAiProgress?.(full.filterValuations)
  if(typeof lotAnalytics!=='undefined')lotAnalytics.sync(full)
  const matches=sources=>sources?.some(id=>id.startsWith('mkt_')&&(!scopeKey||scopeIds.includes(id)))
- const cards=full.cards.filter(c=>matches(c.sources))
+ const cards=full.cards.filter(c=>matches(c.sources)||matches(c.aiSources)).map(c=>
+  c.aiSources&&!matches(c.aiSources)?{...c,aiEligible:false}:c)
  allowed=new Set(cards.map(c=>c.id))
  const resetProfiles=new Set(full.resetProfiles||[])
  for(const [id,d] of Object.entries(full.records)){
@@ -524,7 +525,7 @@ function recalc(reuseCounts=false){
  }
  const list=db.cards.map(r=>assess({...r,seller:records[r.id]?.seller||r.seller}))
  suppressed=list.filter(r=>excluded(r,opts))
- rows=list.filter(r=>!suppressed.includes(r)||r.d.stage).map(r=>suppressed.includes(r)?{...r,archived:true}:r)
+ rows=list.filter(r=>!suppressed.includes(r)||r.d.stage||unpriced(r)).map(r=>suppressed.includes(r)?{...r,archived:true}:r)
  for(const [id,d] of Object.entries(records))if(d?.title&&!list.some(r=>r.id===id))rows.push(assess({id,title:d.title,price:d.ask,photos:[],sources:[],estimate:{},peers:[],archived:true}))
  if(window.showSidebarDeals&&(!reuseCounts||countedSnapshot!==full)){
   window.showSidebarDeals(sidebarDealsForCards(new Map(list.map(r=>[r.id,r]))))
@@ -759,22 +760,38 @@ function tile(r){
  <small>${esc(r.basis)} · ${r.manual.length||r.count||0} аналогов ${r.d.note?' · 💬':''}</small>
  <small class="flags">${esc([...r.risk,...r.urgent,...r.fav.map(x=>'👍 '+x),r.similar?'Похожее фото':''].filter(Boolean).slice(0,3).join(' · '))}</small>
  ${limit==null?'':'<p>Персональный выкуп · '+fmt(limit)+' BYN'+(r.price>limit?' · нужен торг':'')+'</p>'}
- <div class="actions">${offerButton(r)}${scopeKey?btn('excludeLot','Исключить',id):''}${btn('open','Разобрать',id,'primary')}${btn('datasetJSON','JSON для датасета',id)}${btn('write','Написать',id)}${btn('compare',selected.has(id)?'✓ Сравнить':'+ Сравнить',id)}${window.buyButton?.(id,scopeKey)||""}</div></div></article>`
+ <div class="actions">${repriceControl(r)}${offerButton(r)}${scopeKey?btn('excludeLot','Исключить',id):''}${btn('open','Разобрать',id,'primary')}${btn('datasetJSON','JSON для датасета',id)}${btn('write','Написать',id)}${btn('compare',selected.has(id)?'✓ Сравнить':'+ Сравнить',id)}${window.buyButton?.(id,scopeKey)||""}</div></div></article>`
 }
 function table(items,deal=false){
  return `<div class="scroll"><table><thead><tr>${(deal?['Лот','Этап','Затраты','Продажа','Прибыль','ROI','Дней']:['Лот','Цена','Рынок','Прибыль','ROI','Срок ≈','Балл','']).map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${items.map(r=>{
  const f=actual(r)
- return `<tr class="${offLabel(r)?'lot-withdrawn':''}" tabindex="0" data-row="${r.id}"><td>${offLabel(r)}${btn('open',esc(r.title),r.id,'title')}${dealBadge(r.id)} ${classTag(r)} ${retailInfo(r)} ${offerButton(r)}${!deal&&scopeKey?btn('excludeLot','Исключить',r.id):''}${btn('datasetJSON','JSON для датасета',r.id)} ${window.buyButton?.(r.id,scopeKey)||""}</td>${(deal?[esc(r.d.stage||stages[0]),fmt(f.total),fmt(num(r.d.sold)||null),fmt(f.gain),fmt(f.roi),fmt(f.length)]:[fmt(r.price),fmt(r.median),fmt(r.gain),fmt(r.roi),fmt(r.estimate.days),badge(r)+explanation(r),btn('compare',selected.has(r.id)?'✓':'+',r.id)]).map(x=>`<td>${x}</td>`).join('')}</tr>`
+ return `<tr class="${offLabel(r)?'lot-withdrawn':''}" tabindex="0" data-row="${r.id}"><td>${offLabel(r)}${btn('open',esc(r.title),r.id,'title')}${dealBadge(r.id)} ${classTag(r)} ${retailInfo(r)} ${repriceControl(r)}${offerButton(r)}${!deal&&scopeKey?btn('excludeLot','Исключить',r.id):''}${btn('datasetJSON','JSON для датасета',r.id)} ${window.buyButton?.(r.id,scopeKey)||""}</td>${(deal?[esc(r.d.stage||stages[0]),fmt(f.total),fmt(num(r.d.sold)||null),fmt(f.gain),fmt(f.roi),fmt(f.length)]:[fmt(r.price),fmt(r.median),fmt(r.gain),fmt(r.roi),fmt(r.estimate.days),badge(r)+explanation(r),btn('compare',selected.has(r.id)?'✓':'+',r.id)]).map(x=>`<td>${x}</td>`).join('')}</tr>`
  }).join('')}</tbody></table></div>`
 }
 const metric=(title,val)=>`<div><small>${esc(title)}</small><strong>${esc(val)}</strong></div>`
 const stats=items=>`<div class="stats">${items.map(x=>metric(...x)).join('')}</div>`
 const historyGroup='В истории цен'
+const unpricedGroup='Не удалось оценить'
+const repricing=new Set()
+function unpriced(r){return r.aiEligible&&r.valuation==='Невозможно оценить'}
+function failedRows(r){return unpriced(r)&&classMatch(r)}
+function repriceControl(r){
+ if(!r.aiEligible||r.valuation==='Ручная оценка')return ''
+ const reason=r.productClass==='replica'?'Реплика · цена оригинала исключена':
+  r.refreshError?(r.retailQuery?'Не удалось обновить цену магазина':'Ошибка распознавания модели'):
+  r.autoQuote?'Нет предложений точной модели':r.retailQuery?'Нет подтверждённой цены':'Точная модель не определена'
+ const note=unpriced(r)&&r.pricing?.kind!=='part'?'<small class="valuation-reason">'+esc(reason)+'</small>':''
+ // Manual recognition never overrides the pricing rules for parts and replicas.
+ const busy=repricing.has(r.id)
+ const label=busy?'Идёт переоценка':'Переоценить через ИИ вне очереди'
+ return note+'<button type="button" class="reprice" data-action="reprice" data-id="'+esc(r.id)+'" title="'+label+'" aria-label="'+label+'" '+(busy?'disabled':'')+'><span aria-hidden="true">↻</span></button>'
+}
 function counters(active){
- const values=[['В общей ленте','Все',active.length],['Выгодные','Выгодные',active.filter(r=>r.hot).length],
-   ['Снижение цены','Снижение цены',active.filter(r=>r.cut>0).length],[historyGroup,historyGroup,db.history]]
- return '<div class="stats">'+values.slice(1,3).map(([label,key,value])=>
-  `<button type="button" class="counter" data-action="counter" data-id="${key}" aria-pressed="${group===key&&!q.trim()}"><small>${label}</small><strong>${value}</strong></button>`
+ const values=[['Выгодные','Выгодные',active.filter(r=>r.hot).length],
+   ['Снижение цены','Снижение цены',active.filter(r=>r.cut>0).length],
+   [unpricedGroup,unpricedGroup,rows.filter(failedRows).length]]
+ return '<div class="stats">'+values.map(([label,key,value])=>
+  `<button type="button" class="counter" data-action="counter" data-id="${key}" aria-pressed="${group===key}"><small>${label}</small><strong>${value}</strong></button>`
  ).join('')+'</div>'
 }
 
@@ -877,11 +894,11 @@ $('#ai-toggle').onclick=e=>{
  e.currentTarget.setAttribute('aria-expanded',String(!box.hidden))
 }
 function renderList(){
- for(const el of root.querySelectorAll('.counter'))el.setAttribute('aria-pressed',String(group===el.dataset.id&&!q.trim()))
+ for(const el of root.querySelectorAll('.counter'))el.setAttribute('aria-pressed',String(group===el.dataset.id))
  if(group===historyGroup)return renderHistory()
  const reviewed=new Set()
  const review=$('#catalog-review')?.value
- const list=rows.filter(r=>visible(r)&&(!review||!!decisionText(r.d.offerReview)===(review==="rated"))&&classMatch(r)&&r.tags.includes(group)&&[r.title,r.place,r.id].join(' ').toLowerCase().includes(q.trim().toLowerCase()))
+ const list=rows.filter(r=>(group===unpricedGroup?failedRows(r):visible(r)&&classMatch(r)&&r.tags.includes(group))&&(!review||!!decisionText(r.d.offerReview)===(review==="rated"))&&[r.title,r.place,r.id].join(' ').toLowerCase().includes(q.trim().toLowerCase()))
  for(const r of list)if(decisionText(r.d.offerReview))reviewed.add(r.id)
  const waiting=list.length-reviewed.size
  ranked(list,order,reverseOrder)
@@ -1613,6 +1630,25 @@ async function action(e){
  const job=['ai','mlFix','mlYes','mlNo','mlPrice','use','clearPeers','like','block','send','inherit'].includes(a)?window.kBusy?.start(b,a==='ai'?'Анализируем объявление':'Сохраняем изменения',{button:b,region:b.closest('dialog')||root}):null
  const r=rows.find(x=>x.id===id)
  try{
+ if(a==='reprice'&&r){
+  if(repricing.has(id))return
+  repricing.add(id);b.disabled=true
+  try{
+   const {status}=await api('/api/radar/'+encodeURIComponent(id)+'/reprice',{},'POST')
+   const messages={busy:'Оценка уже выполняется',paused:'Распознавание приостановлено',error:'Ошибка переоценки. Предыдущий результат сохранён',excluded:'Оценка целого товара исключена'}
+   if(messages[status])toast(messages[status],status==='busy')
+   else toast('Переоценка завершена')
+  }finally{
+   await load(true)
+   repricing.delete(id)
+   for(const el of root.querySelectorAll('.reprice'))if(el.dataset.id===id){
+    el.disabled=false
+    el.title='Переоценить через ИИ вне очереди'
+    el.setAttribute('aria-label',el.title)
+   }
+  }
+  return
+ }
  if(a==='externalPrice'&&r)return externalPrice(r,b)
  if(a==='retailEdit'&&r)return retailEdit(r)
  if(a==='offerReview'&&r)return reviewOffer(r)
@@ -1632,7 +1668,7 @@ async function action(e){
  if(a==='classic')returnToFeed()
  if(a==='saved')$('#show-favorites').click()
  if(a==='group'||a==='counter'){
-  if(a==='counter')q=''
+  if(a==='counter'&&id!==unpricedGroup)q=''
   group=id;limit=40;draw()
   if(e.detail===0)root.querySelector('[data-action="'+a+'"][data-id="'+id+'"]')?.focus({preventScroll:true})
  }
@@ -2215,6 +2251,8 @@ function message(el){
  }
  if(a==='stage')return help[key]||'Показать сделки на всех этапах.'
  if(['tab','view','group'].includes(a))return help[key]
+ if(a==='counter'&&el.dataset.id==='Не удалось оценить')return 'Уже обработанные объявления без подтверждённой стоимости. Поиск и сортировка сохранятся.'
+ if(a==='reprice')return el.getAttribute('aria-label')
  if(a==='counter')return 'Открыть список и очистить строку поиска. '+help[el.querySelector('small')?.textContent||el.dataset.id]
  if(el.closest('.price-history')&&el.matches('th'))return ({'Объявление':'Название и ссылка на Kufar. В истории остаются и снятые объявления.','Было':'Цена до последнего изменения. Прочерк означает, что предыдущая цена неизвестна.','Последняя цена':'Последняя сохранённая цена предложения в BYN.','Изменение':'Разница в BYN между последней и предыдущей ценами.','Цена записана':'Когда Радар впервые зафиксировал текущую цену после последнего изменения.'})[t]
  if(a==='like'&&el.classList.contains('on'))return 'Лот уже сохранён. Открыть избранное для управления наблюдением.'

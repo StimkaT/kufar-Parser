@@ -767,7 +767,9 @@ def dashboard():
         valuation_counts = filter_valuations(scoped, memberships, limits)
         for uid,row in cards.items():
             row['aiEligible'] = uid in limits
-        cards={uid:r for uid,r in cards.items() if r.get('sources') or r.get('liked') or 'tradeKind' not in r}
+            if uid in memberships:
+                row['aiSources']=sorted(memberships[uid])
+        cards={uid:r for uid,r in cards.items() if uid in memberships or r.get('sources') or r.get('liked') or 'tradeKind' not in r}
         model_catalog.enrich_cards(db,cards)
         return dict(filterValuations=valuation_counts,
                     valuationProgress=progress,ratingPolicy=rating.policy(db),cards=list(cards.values()),records=records,options=options,sellers=sellers,receipts=receipts,
@@ -892,6 +894,61 @@ async def snapshot(fresh=False):
 
 async def data():
     return (await snapshot(True))[0]
+
+_repricing=set()
+_reprice_slot=asyncio.Semaphore(1)
+
+def _reprice_policy():
+    with closing(database()) as db:
+        return ml_core.config(db)
+
+async def _reprice_input(uid):
+    state=await data()
+    row=next((r for r in state['cards'] if r['id']==uid),None)
+    if not row or not row.get('aiEligible') or not await asyncio.to_thread(ai_scope.ready,DB,uid):
+        raise HTTPException(409,'Лот больше не доступен для оценки ИИ')
+    if row.get('valuation')=='Ручная оценка':
+        raise HTTPException(409,'Сохранена ручная оценка')
+    query=row.get('retailQuery')
+    manual=state['records'].get(uid,{}).get('retailModel')
+    if query and not retail.valid_query(query,manual=query==manual):
+        query=None
+    return row,query
+
+@router.post('/api/radar/{uid}/reprice')
+async def reprice(uid: str,request: Request):
+    if request.headers.get('x-kufar')!='2':
+        raise HTTPException(403)
+    if uid in _repricing:
+        return dict(status='busy')
+    _repricing.add(uid)
+    try:
+        # Run directly, ahead of the periodic consumers, with one interactive slot.
+        async with _reprice_slot:
+            row,query=await _reprice_input(uid)
+            policy=await asyncio.to_thread(_reprice_policy)
+            path=DB.with_name(DB.stem+'-valuation.sqlite3')
+            for step in range(2):
+                restricted=row.get('pricing',{}).get('kind')=='part' or row.get('productClass')=='replica'
+                if restricted:
+                    if step:return dict(status='excluded')
+                    query=None
+                if not query and not policy['enabled']:
+                    raise HTTPException(409,'Включите локальный ИИ для распознавания модели')
+                result=await autoquote.queue.urgent(path,row,query,not policy['gpu'])
+                if not result:
+                    raise HTTPException(409,'Лот больше не доступен для оценки ИИ')
+                if result!='ok' or query:
+                    return dict(status=result)
+                if restricted:
+                    return dict(status='excluded')
+                invalidate()
+                row,query=await _reprice_input(uid)
+                if not query or row.get('valuation')==autoquote.MARKET:
+                    break
+            return dict(status='ok')
+    finally:
+        _repricing.discard(uid)
 
 @router.get('/api/radar')
 async def radar_response(request: Request):

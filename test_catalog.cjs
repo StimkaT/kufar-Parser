@@ -18,7 +18,7 @@ const assert=require('node:assert')
  const errors=[]
  w.alert=message=>{console.error(message);errors.push(message)}
  w.addEventListener('error',e=>errors.push(e.message))
- Object.assign(w,{refresh(){},toastTimer:0,matchMedia:()=>({matches:false,addEventListener(){}}),toast:m=>{if(!/Сохранено|отменена|Аналитика очищена/.test(m))errors.push(m)},filters,profile:'',foundByProfile:new Map(),attrEsc:String,esc:String,marketUI:{isMarket:x=>x.startsWith('mkt_'),show(){}},fetch:async(url,opt)=>({ok:true,json:async()=>url==='/api/sidebar'?layout:url==='/api/filters'?filters:data}),select:id=>w.profile=id})
+ Object.assign(w,{refresh(){},toastTimer:0,matchMedia:()=>({matches:false,addEventListener(){}}),toast:m=>{if(!/Переоценка завершена|Сохранено|отменена|Аналитика очищена/.test(m))errors.push(m)},filters,profile:'',foundByProfile:new Map(),attrEsc:String,esc:String,marketUI:{isMarket:x=>x.startsWith('mkt_'),show(){}},fetch:async(url,opt)=>({ok:true,json:async()=>url==='/api/sidebar'?layout:url==='/api/filters'?filters:data}),select:id=>w.profile=id})
  w.HTMLElement.prototype.hidePopover=()=>{}
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true}
  w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))}
@@ -27,7 +27,15 @@ const assert=require('node:assert')
  w.busy=false
  Object.defineProperty(w.performance,'now',{value:()=>clock})
  const fetch=w.fetch
+ let repriceCalls=0,finishReprice
  w.fetch=async (url,opt)=>{
+  if(url==='/api/radar/1/reprice'){
+   assert.equal(opt.method,'POST')
+   repriceCalls++
+   await new Promise(resolve=>{finishReprice=resolve})
+   data.cards[0].valuation='Оценено по магазинам'
+   return {ok:true,json:async()=>({status:'ok'})}
+  }
   if(url==='/api/radar/1/class'){
    const k=JSON.parse(opt.body).key
    data.cards[0].manualClass=k||null
@@ -223,6 +231,32 @@ const assert=require('node:assert')
   assert($('#radar .toolbar [data-id="Компактно"] + [data-action="reload"]'))
  }
  checkToolbar()
+ const failedSelector='#radar .counter[data-id="Не удалось оценить"]'
+ Object.assign(data.cards[0],{aiEligible:true,valuation:'Невозможно оценить',status:'removed'})
+ click('#radar .toolbar [data-action="reload"]');await tick()
+ assert.equal($(failedSelector+' strong').textContent,'1')
+ $('#query2').value='Lota'
+ $('#query2').dispatchEvent(new w.Event('input'))
+ click(failedSelector)
+ assert.equal($('#query2').value,'Lota')
+ assert($('.valuation-reason'))
+ click('#radar .toolbar [data-id="Таблица"]')
+ const retry=$('#items .reprice')
+ retry.click();retry.click()
+ assert(retry.disabled)
+ assert.equal(repriceCalls,1)
+ finishReprice();await tick()
+ assert.equal($(failedSelector+' strong').textContent,'0')
+ assert(!$('#items .reprice'))
+ delete data.cards[0].status
+ click('#radar .toolbar [data-id="Карточки"]')
+ click('#radar .pills [data-id="Все"]')
+ $('#query2').value=''
+ $('#query2').dispatchEvent(new w.Event('input'))
+ click('#radar .toolbar [data-action="reload"]');await tick()
+ assert($('#items .reprice'))
+ delete data.cards[0].aiEligible
+ delete data.cards[0].valuation
  click('#radar .toolbar [data-action="reload"]');await tick()
  checkToolbar()
  // Exercise combined data for the remaining scenarios without a public menu.
@@ -493,7 +527,7 @@ const assert=require('node:assert')
  assert($('#ai-readout').hidden && $('.tab-row #query2') && !$('#query2').hidden)
  click('#ai-toggle');assert(!$('#ai-readout').hidden && $('#ai-readout [data-model-launch]'))
  click('#ai-toggle');assert($('#ai-readout').hidden)
- assert.equal(d.querySelectorAll('#radar .counter').length,2)
+ assert.equal(d.querySelectorAll('#radar .counter').length,3)
  assert($('#market-tabs [data-market-tab="7"] svg'))
  click('#hide-rail');await tick()
  assert(d.body.classList.contains('rail-off'))
