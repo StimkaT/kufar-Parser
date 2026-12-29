@@ -1,0 +1,142 @@
+--- safe16/original/retail.py	2026-12-29 14:49:02.000000000 +0300
++++ retail.py	2026-12-29 15:38:13.668816100 +0300
+@@ -433,6 +433,7 @@
+             and re.search(r'(?i)(?<!\w)'+pattern+_VARIANT,name))
+ 
+ _cooldown={}
++_market_cache={}
+ _INTERVAL={'shop.by':3.5,'7745.by':1.4,'www.21vek.by':1.5,
+            'catalog.onliner.by':1.0,'1k.by':1.2,'www.amd.by':1.6}
+ _next={}
+@@ -454,6 +455,12 @@
+     if host not in _gates or _gates[host][0] is not loop:
+         _gates[host]=(loop,asyncio.Lock())
+     async with _gates[host][1]:
++        market_key=(host,query,original) if host in marketplaces.SITES else None
++        if market_key:
++            from copy import deepcopy
++            expires, cached = _market_cache.get(market_key, (0, None))
++            if expires > time.monotonic():
++                return deepcopy(cached)
+         for attempt in range(2):
+             if time.monotonic() < _cooldown.get(host,0):
+                 return dict(failed=host,paused=True,reason='cooldown')
+@@ -462,6 +469,10 @@
+                 await asyncio.sleep(wait)
+             _next[host]=time.monotonic()+_INTERVAL.get(host,2)
+             result=await _fetch(client,host,query,original)
++            if market_key and result and result.get('marketOffers'):
++                if len(_market_cache)>=500:
++                    _market_cache.pop(next(iter(_market_cache)))
++                _market_cache[market_key]=(time.monotonic()+300,deepcopy(result))
+             if not result or not result.get('temporary'):
+                 return result
+             if attempt:
+@@ -494,6 +505,11 @@
+         if r.status_code>=500 or r.status_code==408:
+             return dict(failed=host,temporary=True,reason=str(r.status_code))
+         r.raise_for_status()
++        if host in marketplaces.SITES and re.search(
++                r'(?i)<title>[^<]*(?:captcha|access denied|проверка браузера|just a moment|'
++                r'доступ ограничен|проверка безопасности|вы не робот)|\bwbaas-challenge\b',r.text[:16000]):
++            _cooldown[host]=time.monotonic()+3600
++            return dict(failed=host,paused=True,reason='challenge')
+         if not r.content or re.search(r'(?i)<title>[^<]*(?:captcha|access denied|проверка браузера|just a moment)',r.text[:8000]):
+             raise ValueError('unavailable')
+         if host==onliner_positions.HOST:
+@@ -501,7 +517,8 @@
+         if host in marketplaces.SITES:
+             items=list(marketplaces.entries(host,r,original or query))
+             if items:return dict(host=host,marketOffers=items)
+-            return dict(failed=host,reason='unverified')
++            _cooldown[host]=time.monotonic()+60
++            return dict(failed=host,paused=True,reason='unverified')
+         parsed=False
+         for title,link,amount in parse(host,r):
+             parsed=True
+--- safe16/original/marketplaces.py	2026-12-29 14:08:18.000000000 +0300
++++ marketplaces.py	2026-12-29 15:37:53.519942700 +0300
+@@ -20,6 +20,16 @@
+                 yield from products(node[key])
+ 
+ 
++def product_id(host, path):
++    if host == 'ozon.by':
++        match = re.fullmatch(r'/product/(?:[^/]+-)?([1-9]\d*)/?', path)
++    elif host == 'www.wildberries.by':
++        match = re.fullmatch(r'/catalog/([1-9]\d*)/detail\.aspx/?', path)
++    else:
++        return None
++    return match[1] if match else None
++
++
+ def entries(host, response, query):
+     import retail
+     if 'application/json' in response.headers.get('content-type', ''):
+@@ -27,14 +37,19 @@
+     else:
+         blocks = re.findall(r'<script\b[^>]*application/ld\+json[^>]*>(.*?)</script>', response.text, re.I | re.S)
+     for block in blocks:
+-        for product in products(json.loads(block)):
++        try:
++            data = json.loads(block)
++        except ValueError:
++            continue
++        for product in products(data):
+             name = product.get('name', '')
+             brand = product.get('brand', '')
+             if isinstance(brand, dict):
+                 brand = brand.get('name', '')
+             if brand.casefold() != query.split()[0].casefold() or not retail.matches(query, name):
+                 continue
+-            if re.search(r'(?i)восстановлен|уценка|б/у|неоригинал|совместим|муляж|реплик', name):
++            if not isinstance(name, str) or re.search(
++                    r'(?i)восстановлен|уцен|б/у|неоригинал|совместим|муляж|реплик|копия|запчаст|аналог для', name):
+                 continue
+             offers = product.get('offers') or []
+             for offer in offers if isinstance(offers, list) else [offers]:
+@@ -45,8 +60,9 @@
+                 if offer.get('itemCondition','NewCondition').split('/')[-1] != 'NewCondition':
+                     continue
+                 if offer.get('eligibleCustomerType') or offer.get('priceSpecification') or re.search(
+-                        r'(?i)подписк|с картой|по карте|с кошельком|premium|персональн|member|loyalty|wallet|cardprice',
+-                        json.dumps(offer, ensure_ascii=False)+' '+name):
++                        r'(?i)подписк|карт[аеоы]|кошел|premium|персональн|member|loyalty|wallet|cardprice|'
++                        r'балл|бонус|скидк|купон|промокод|кешбэк|кэшбэк|discount|oldprice|saleprice|cashback|points|promo',
++                        json.dumps(offer, ensure_ascii=False)+' '+name+' '+str(product.get('description',''))):
+                     continue
+                 shipping = offer.get('shippingDetails', [])
+                 if not any(d.get('shippingDestination', {}).get('addressCountry') == 'BY'
+@@ -60,7 +76,7 @@
+                 if not identity or not link:
+                     continue
+                 url = urlsplit(urljoin('https://'+host, link))
+-                if url.scheme != 'https' or url.netloc != host or not url.path.strip('/'):
++                if url.scheme != 'https' or url.netloc != host or not product_id(host, url.path):
+                     continue
+                 price = float(offer['price'])
+                 if not 0 < price < 1000000:
+@@ -78,7 +94,10 @@
+     seen = set()
+     for o in sorted(offers, key=lambda x: (x['seller'], x['url'], x['price'])):
+         key = o['seller']
+-        link=(o['url'],o.get('shopId')) if o['host']=='catalog.onliner.by' else o['url']
++        if o['host'] in SITES:
++            link = (o['host'], product_id(o['host'], urlsplit(o['url']).path) or o['url'])
++        else:
++            link = (o['url'], o.get('shopId'))
+         if key in unique or link in seen:
+             continue
+         seen.add(link)
+--- safe16/original/test_marketplaces.py	2026-12-29 12:39:11.000000000 +0300
++++ test_marketplaces.py	2026-12-29 15:37:53.724151300 +0300
+@@ -9,7 +9,8 @@
+         self.o['@type']='Offer'
+ 
+     def parse(self,h='ozon.by',name='Перфоратор Makita HR2470',**kwargs):
+-        data={'@type':'Product','name':name,'brand':'Makita','url':'/product/1','offers':dict(self.o,**kwargs)}
++        path = '/product/1' if h == 'ozon.by' else '/catalog/1/detail.aspx'
++        data={'@type':'Product','name':name,'brand':'Makita','url':path,'offers':dict(self.o,**kwargs)}
+         return list(mp.entries(h,httpx.Response(200,json=data),self.q))
+ 
+     def test_strict(self):
